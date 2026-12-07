@@ -56,20 +56,20 @@ export function LeftDataPanel() {
         file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
       let headers: string[] = [];
-      let rows: Record<string, any>[] = [];
+      let rows: Record<string, unknown>[] = [];
 
       if (isExcel) {
         const buffer = await file.arrayBuffer();
         const workbook = XLSX.read(buffer, { type: "array" });
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
-        rows = XLSX.utils.sheet_to_json<Record<string, any>>(sheet);
+        rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
         if (rows.length > 0) {
           headers = Object.keys(rows[0]);
         }
       } else {
         const text = await file.text();
-        const parsed = Papa.parse<Record<string, any>>(text, {
+        const parsed = Papa.parse<Record<string, unknown>>(text, {
           header: true,
           dynamicTyping: true,
           skipEmptyLines: true,

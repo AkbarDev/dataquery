@@ -145,7 +145,7 @@ export function StatisticsStudio({
                   <label className="block text-[11px] text-slate-400 mb-1 font-mono">Test Method</label>
                   <select
                     value={testType}
-                    onChange={(e: any) => setTestType(e.target.value)}
+                    onChange={(e) => setTestType(e.target.value as "ttest_ind" | "anova" | "chi2" | "mannwhitney")}
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200"
                   >
                     <option value="ttest_ind">Two-Sample Independent T-Test</option>

@@ -90,7 +90,7 @@ export interface Dataset {
   uploadedAt: string;
   rowCount: number;
   columns: ColumnProfile[];
-  data: Record<string, any>[];
+  data: Record<string, unknown>[];
   qualityScore: number; // 0 - 100
   duplicatesCount: number;
 }
@@ -109,7 +109,7 @@ export interface ExecutionResult {
   language: Language;
   executionTimeMs?: number;
   columns: string[];
-  rows: Record<string, any>[];
+  rows: Record<string, unknown>[];
   stdout?: string;
   errorMessage?: string;
   recommendedChart?: "bar" | "line" | "area" | "pie" | "scatter";
@@ -133,7 +133,7 @@ export interface PinnedWidget {
   chartType?: "bar" | "line" | "area" | "pie" | "scatter";
   value?: string | number;
   change?: number;
-  data: any[];
+  data: Record<string, unknown>[];
   xKey?: string;
   yKey?: string;
   pinnedAt: string;

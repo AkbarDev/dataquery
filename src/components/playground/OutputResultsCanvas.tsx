@@ -192,7 +192,7 @@ export function OutputResultsCanvas({
   };
 
   // Copy cell value
-  const handleCopyCell = (val: any, cellId: string) => {
+  const handleCopyCell = (val: unknown, cellId: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(String(val ?? ""));
       setCopiedCell(cellId);

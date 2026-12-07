@@ -141,7 +141,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="md:col-span-5 p-3.5 bg-slate-900 border-r border-slate-200 text-slate-100">
-                  <div className="text-[11px] text-sky-400 font-semibold mb-2">// SQL Columnar Query</div>
+                  <div className="text-[11px] text-sky-400 font-semibold mb-2">{"// SQL Columnar Query"}</div>
                   <pre className="text-slate-200 text-[11px] leading-relaxed">
 {`SELECT 
   region,

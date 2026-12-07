@@ -3,7 +3,7 @@
  * Pure computational evaluators for table measures, DAX expressions, and statistical metrics.
  */
 
-export type DataRow = Record<string, any>;
+export type DataRow = Record<string, unknown>;
 
 export function evaluateSum(data: DataRow[], column: string): number {
   if (!data || data.length === 0) return 0;
@@ -76,7 +76,7 @@ export function evaluateFilter(
   data: DataRow[],
   column: string,
   operator: "==" | "!=" | ">" | ">=" | "<" | "<=",
-  targetValue: any
+  targetValue: unknown
 ): DataRow[] {
   return data.filter((row) => {
     const val = row[column];
@@ -108,7 +108,7 @@ export function evaluateCalculate(
   metricColumn: string,
   filterColumn?: string,
   operator?: "==" | "!=" | ">" | ">=" | "<" | "<=",
-  filterValue?: any
+  filterValue?: unknown
 ): number {
   const filteredData =
     filterColumn && operator !== undefined && filterValue !== undefined
