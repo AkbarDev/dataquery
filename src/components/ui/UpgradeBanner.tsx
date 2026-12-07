@@ -20,12 +20,12 @@ export function UpgradeBanner({
     return (
       <div
         className={cn(
-          "p-3 rounded-lg bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-purple-500/10 border border-sky-500/30 flex items-center justify-between text-xs",
+          "p-3 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-between text-xs",
           className
         )}
       >
-        <div className="flex items-center gap-2 text-slate-200">
-          <Sparkles className="w-4 h-4 text-sky-400 shrink-0" />
+        <div className="flex items-center gap-2 text-slate-700">
+          <Sparkles className="w-4 h-4 text-[#0284C7] shrink-0" />
           <span><strong>100% Free & Open Source:</strong> Unlimited runs, full DuckDB, Python & DAX engines unlocked.</span>
         </div>
         <a
@@ -48,22 +48,20 @@ export function UpgradeBanner({
   return (
     <div
       className={cn(
-        "p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-sky-500/30 relative overflow-hidden shadow-xl",
+        "p-5 rounded-lg bg-white border border-slate-200 border-l-4 border-l-[#0284C7] shadow-2xs",
         className
       )}
     >
-      <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-xs font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sky-50 text-[#0284C7] border border-sky-200 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Free &amp; Open Source</span>
           </div>
-          <h3 className="text-base font-bold text-slate-100">
+          <h3 className="text-base font-bold text-slate-900">
             All Features Unlocked For Everyone
           </h3>
-          <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+          <p className="text-xs text-slate-600 max-w-md leading-relaxed">
             DataQuery is community-driven. Run unlimited queries with DuckDB, execute client-side Python scripts, use all DAX formulas, and export unbranded executive PDF reports with zero cost.
           </p>
         </div>

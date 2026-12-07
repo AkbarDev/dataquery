@@ -294,33 +294,30 @@ export function CareerMatrixSection() {
   }, [toolEcosystemFilter, toolSearchQuery]);
 
   return (
-    <section className="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full relative">
-      {/* Background Subtle Gradient */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-r from-sky-500/10 via-purple-500/10 to-rose-500/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="relative z-10 space-y-10">
+    <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full relative">
+      <div className="relative z-10 space-y-8">
         {/* Section Header */}
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500/10 via-purple-500/10 to-rose-500/10 border border-slate-700 text-xs text-slate-300 font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+        <div className="text-center space-y-2.5 max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs text-xs text-[#0284C7] font-semibold">
+            <Sparkles className="w-3.5 h-3.5" />
             <span>Essential Tools &amp; Career Matrix</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
             Find Your Analytical Superpower
           </h2>
 
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto">
             From <strong>The Data Detective</strong> to <strong>The Algorithm Alchemist</strong> — explore the core data career paths, their essential tools from the industry standard ecosystem, and click any tool to test drive live simulations &amp; commands in the DataQuery playground.
           </p>
         </div>
 
         {/* Filter Controls Bar: Tech Filter + View Mode Switcher */}
-        <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="p-3 rounded-lg bg-white border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Tech Filter Buttons */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full md:w-auto text-xs">
-            <span className="text-slate-400 font-mono text-[11px] shrink-0 mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-sky-400" /> Filter:
+            <span className="text-slate-500 font-mono text-[11px] shrink-0 mr-1 flex items-center gap-1 font-semibold">
+              <Filter className="w-3.5 h-3.5 text-[#0284C7]" /> Filter:
             </span>
             {techFilters.map((tf) => {
               const isSelected = selectedTechFilter === tf.id;
@@ -328,10 +325,10 @@ export function CareerMatrixSection() {
                 <button
                   key={tf.id}
                   onClick={() => setSelectedTechFilter(tf.id)}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-all shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md font-medium transition-all shrink-0 cursor-pointer ${
                     isSelected
-                      ? "bg-slate-800 text-sky-400 font-semibold border border-sky-500/30 shadow-sm"
-                      : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
+                      ? "bg-[#0078D4] text-white font-semibold shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   {tf.label}
@@ -341,36 +338,36 @@ export function CareerMatrixSection() {
           </div>
 
           {/* 3 View Modes: Role Deep-Dive | All 5 Roles Matrix | Essential Tools Ecosystem */}
-          <div className="flex items-center p-0.5 bg-slate-950 rounded-lg border border-slate-800 text-xs shrink-0 overflow-x-auto">
+          <div className="flex items-center p-1 bg-slate-100 rounded-md border border-slate-200 text-xs shrink-0 overflow-x-auto">
             <button
               onClick={() => setViewMode("detail")}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
+              className={`px-3 py-1 rounded font-medium transition-colors cursor-pointer shrink-0 ${
                 viewMode === "detail"
-                  ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-slate-900 font-semibold shadow-2xs border border-slate-200/80"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Role Deep-Dive
             </button>
             <button
               onClick={() => setViewMode("grid")}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 ${
+              className={`px-3 py-1 rounded font-medium transition-colors cursor-pointer shrink-0 ${
                 viewMode === "grid"
-                  ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-slate-900 font-semibold shadow-2xs border border-slate-200/80"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               All 5 Roles Matrix
             </button>
             <button
               onClick={() => setViewMode("tools")}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${
                 viewMode === "tools"
-                  ? "bg-sky-500/20 text-sky-300 font-semibold border border-sky-500/40 shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-[#0284C7] text-white font-semibold shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Zap className="w-3 h-3 text-sky-400" />
+              <Zap className={`w-3 h-3 ${viewMode === "tools" ? "text-white" : "text-[#0284C7]"}`} />
               <span>Essential Tools Ecosystem (55)</span>
             </button>
           </div>
@@ -380,7 +377,7 @@ export function CareerMatrixSection() {
         {/* VIEW 1: ROLE DEEP-DIVE WITH CATEGORY TABS           */}
         {/* ==================================================== */}
         {viewMode === "detail" && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Horizontal Role Selector Tabs */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {DATA_CAREER_ROLES.map((role) => {
@@ -392,26 +389,26 @@ export function CareerMatrixSection() {
                   <button
                     key={role.id}
                     onClick={() => setActiveRoleId(role.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all relative overflow-hidden cursor-pointer group ${
+                    className={`p-3.5 rounded-lg border text-left transition-all relative overflow-hidden cursor-pointer group ${
                       isActive
-                        ? "bg-slate-900 border-sky-400/90 shadow-lg shadow-sky-500/10 ring-1 ring-sky-400/60"
+                        ? "bg-white border-[#0078D4] border-t-2 border-t-[#0078D4] shadow-sm"
                         : matchesFilter
-                        ? "bg-slate-900/50 border-slate-800/90 hover:border-slate-700 hover:bg-slate-900"
-                        : "opacity-45 bg-slate-950 border-slate-900 grayscale"
+                        ? "bg-white border-slate-200 hover:border-slate-300"
+                        : "opacity-45 bg-slate-100 border-slate-200 grayscale"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono text-xs font-bold text-slate-400 group-hover:text-slate-200">
+                      <span className="font-mono text-xs font-bold text-slate-400 group-hover:text-slate-600">
                         {role.number}
                       </span>
                       {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
+                        <span className="w-2 h-2 rounded-full bg-[#0078D4]" />
                       )}
                     </div>
-                    <div className="font-bold text-xs text-slate-200 leading-snug">
+                    <div className={`font-bold text-xs leading-snug ${isActive ? "text-[#0078D4]" : "text-slate-800"}`}>
                       {role.creativePersona}
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                    <div className="text-[11px] text-slate-500 font-mono mt-0.5">
                       {role.standardTitle}
                     </div>
                   </button>
@@ -420,25 +417,25 @@ export function CareerMatrixSection() {
             </div>
 
             {/* Active Role Showcase Card */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-slate-900/95 via-slate-900/80 to-[#0c121e] border border-slate-800 shadow-2xl relative overflow-hidden">
+            <div className="p-6 sm:p-8 rounded-lg bg-white border border-slate-200 shadow-xs relative overflow-hidden">
               {/* Header Banner */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded-md font-mono font-bold text-xs bg-slate-800 text-slate-300 border border-slate-700">
+                    <span className="px-2.5 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-700 border border-slate-200">
                       POSITION {activeRole.number}
                     </span>
                     <Badge variant="pro" size="sm">
                       {activeRole.standardTitle.toUpperCase()}
                     </Badge>
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-100 flex items-center gap-2">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
                     <span>{activeRole.creativePersona}</span>
                     <span className="text-slate-500 font-normal text-base sm:text-lg">
                       · {activeRole.shortCallout}
                     </span>
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
                     {activeRole.mission}
                   </p>
                 </div>
@@ -455,19 +452,19 @@ export function CareerMatrixSection() {
               </div>
 
               {/* 3 Pillars Grid: Skills | Tools | In DataQuery */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 text-left">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6 text-left">
                 {/* Pillar 1: Skills */}
-                <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-3">
+                <div className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 space-y-3">
                   <div className="flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-sky-400" />
-                    <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono">
+                    <Compass className="w-4 h-4 text-[#0284C7]" />
+                    <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
                       Core Skills &amp; Competencies
                     </h4>
                   </div>
                   <ul className="space-y-2 text-xs">
                     {activeRole.skills.map((skill) => (
-                      <li key={skill} className="flex items-start gap-2 text-slate-300">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <li key={skill} className="flex items-start gap-2 text-slate-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                         <span>{skill}</span>
                       </li>
                     ))}
@@ -475,15 +472,15 @@ export function CareerMatrixSection() {
                 </div>
 
                 {/* Pillar 2: Tools & Tech Arsenal (Each Clickable to Playground Simulation!) */}
-                <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-3">
+                <div className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Wrench className="w-4 h-4 text-purple-400" />
-                      <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono">
+                      <Wrench className="w-4 h-4 text-purple-600" />
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
                         Tools &amp; Tech Arsenal
                       </h4>
                     </div>
-                    <span className="text-[10px] text-sky-400 font-mono">Click to simulate</span>
+                    <span className="text-[10px] text-[#0284C7] font-mono font-semibold">Click to simulate</span>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -491,37 +488,37 @@ export function CareerMatrixSection() {
                       <Link
                         key={tool.name}
                         href={`/app/playground?tool=${tool.toolId}&tab=${activeRole.playgroundTab}`}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-sky-500/10 border border-slate-800 hover:border-sky-500/50 text-xs flex items-center justify-between gap-2 transition-all group cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-[#0284C7] text-xs flex items-center justify-between gap-2 transition-all group cursor-pointer shadow-2xs"
                         title={`Click to open ${tool.name} in Playground Simulation`}
                       >
-                        <span className="font-bold text-slate-200 group-hover:text-sky-300 transition-colors">
+                        <span className="font-bold text-slate-800 group-hover:text-[#0284C7] transition-colors">
                           {tool.name}
                         </span>
-                        <span className="text-[10px] text-slate-500 group-hover:text-sky-400 font-mono">
+                        <span className="text-[10px] text-slate-500 group-hover:text-[#0284C7] font-mono">
                           {tool.tag}
                         </span>
-                        <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-sky-400 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight className="w-3 h-3 text-slate-400 group-hover:text-[#0284C7] transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     ))}
                   </div>
                 </div>
 
                 {/* Pillar 3: How DataQuery Powers This Role */}
-                <div className="p-4 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950/30 border border-slate-800/80 space-y-3 flex flex-col justify-between">
+                <div className="p-4 rounded-lg bg-sky-50/60 border border-sky-200 space-y-3 flex flex-col justify-between">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider font-mono">
+                      <Sparkles className="w-4 h-4 text-amber-600" />
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
                         Powered in DataQuery
                       </h4>
                     </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 leading-relaxed">
                       {activeRole.engineFeature}
                     </p>
                   </div>
 
                   <Link href={`/app/playground?tab=${activeRole.playgroundTab}`}>
-                    <span className="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+                    <span className="text-xs font-semibold text-[#0284C7] hover:text-[#0369A1] flex items-center gap-1">
                       <span>Launch live playground environment</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
@@ -540,16 +537,16 @@ export function CareerMatrixSection() {
             {filteredRoles.map((role) => (
               <div
                 key={role.id}
-                className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between group shadow-sm text-left"
+                className="p-5 rounded-lg bg-white border border-slate-200 border-t-2 border-t-[#0284C7] hover:border-slate-300 transition-all flex flex-col justify-between group shadow-2xs text-left"
               >
                 <div className="space-y-4">
                   {/* Top Role Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-800 text-slate-300 border border-slate-700">
+                      <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-700 border border-slate-200">
                         {role.number}
                       </span>
-                      <span className="font-bold text-xs text-slate-300 uppercase tracking-wider">
+                      <span className="font-bold text-xs text-slate-600 uppercase tracking-wider">
                         {role.standardTitle}
                       </span>
                     </div>
@@ -559,23 +556,23 @@ export function CareerMatrixSection() {
                   </div>
 
                   <div>
-                    <h3 className="font-extrabold text-base text-slate-100 group-hover:text-sky-300 transition-colors">
+                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-[#0284C7] transition-colors">
                       {role.creativePersona}
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-1">
+                    <p className="text-xs text-slate-600 leading-relaxed mt-1">
                       {role.shortCallout}
                     </p>
                   </div>
 
                   {/* Skills Section */}
-                  <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold block">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
                       Core Skills:
                     </span>
                     <ul className="space-y-1 text-xs">
                       {role.skills.slice(0, 4).map((skill) => (
-                        <li key={skill} className="flex items-center gap-1.5 text-slate-300">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                        <li key={skill} className="flex items-center gap-1.5 text-slate-700">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                           <span className="truncate">{skill}</span>
                         </li>
                       ))}
@@ -583,19 +580,19 @@ export function CareerMatrixSection() {
                   </div>
 
                   {/* Tools Badges (Clickable to Playground) */}
-                  <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold block">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
                         Tech Arsenal:
                       </span>
-                      <span className="text-[9px] text-sky-400 font-mono">Click to simulate</span>
+                      <span className="text-[9px] text-[#0284C7] font-mono font-semibold">Click to simulate</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {role.tools.map((t) => (
                         <Link
                           key={t.name}
                           href={`/app/playground?tool=${t.toolId}&tab=${role.playgroundTab}`}
-                          className="px-2 py-0.5 rounded bg-slate-950 hover:bg-sky-500/10 text-slate-300 hover:text-sky-300 border border-slate-800 hover:border-sky-500/40 text-[11px] font-mono transition-colors"
+                          className="px-2 py-0.5 rounded bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-[#0284C7] border border-slate-200 hover:border-[#0284C7] text-[11px] font-mono transition-colors"
                         >
                           {t.name}
                         </Link>
@@ -605,7 +602,7 @@ export function CareerMatrixSection() {
                 </div>
 
                 {/* Bottom CTA */}
-                <div className="pt-4 mt-4 border-t border-slate-800">
+                <div className="pt-4 mt-4 border-t border-slate-100">
                   <Link href={`/app/playground?tab=${role.playgroundTab}`}>
                     <Button variant="outline" size="xs" className="w-full justify-between">
                       <span>{role.playgroundCtaText}</span>
@@ -622,9 +619,9 @@ export function CareerMatrixSection() {
         {/* VIEW 3: ESSENTIAL TOOLS ECOSYSTEM (FROM SCREENSHOT) */}
         {/* ==================================================== */}
         {viewMode === "tools" && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Filter and Search Bar for the 55 Tools */}
-            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="p-3.5 rounded-lg bg-white border border-slate-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
               {/* Discipline Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full md:w-auto text-xs">
                 {[
@@ -639,10 +636,10 @@ export function CareerMatrixSection() {
                     <button
                       key={item.id}
                       onClick={() => setToolEcosystemFilter(item.id)}
-                      className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer shrink-0 ${
+                      className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer shrink-0 ${
                         isSelected
-                          ? "bg-sky-500/20 text-sky-300 border border-sky-500/50 shadow-sm"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+                          ? "bg-[#0078D4] text-white font-semibold shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                       }`}
                     >
                       {item.label}
@@ -659,7 +656,7 @@ export function CareerMatrixSection() {
                   placeholder="Search tools, syntax, functions..."
                   value={toolSearchQuery}
                   onChange={(e) => setToolSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-400 font-mono"
+                  className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:bg-white font-mono"
                 />
               </div>
             </div>
@@ -669,46 +666,46 @@ export function CareerMatrixSection() {
               {filteredEcosystemTools.map((tool) => (
                 <div
                   key={tool.id}
-                  className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between group shadow-sm text-left hover:shadow-lg hover:shadow-sky-500/5"
+                  className="p-4 rounded-lg bg-white border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between group shadow-2xs text-left"
                 >
                   <div className="space-y-3">
                     {/* Header: Name, Category Badge, Engine Tab */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+                        <div className="w-8 h-8 rounded-md bg-sky-50 border border-sky-200 flex items-center justify-center text-[#0284C7] font-bold">
                           <Zap className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="font-bold text-sm text-slate-100 group-hover:text-sky-300 transition-colors">
+                          <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#0284C7] transition-colors">
                             {tool.name}
                           </h4>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-slate-500 font-mono">
                             {tool.category}
                           </span>
                         </div>
                       </div>
 
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-sky-400 border border-slate-800 uppercase">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-[#0284C7] border border-slate-200 uppercase font-semibold">
                         {tool.playgroundTab}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                       {tool.description}
                     </p>
 
                     {/* Preloaded Functions & Commands Preview */}
-                    <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold block">
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
                         Executable Functions &amp; Commands:
                       </span>
                       <div className="space-y-1">
                         {tool.functions.slice(0, 2).map((fn) => (
                           <div
                             key={fn.name}
-                            className="p-1.5 rounded bg-slate-950/80 border border-slate-850 text-[11px] font-mono flex items-center justify-between"
+                            className="p-1.5 rounded bg-slate-50 border border-slate-200 text-[11px] font-mono flex items-center justify-between"
                           >
-                            <span className="text-sky-300 truncate max-w-[180px]">{fn.name}</span>
+                            <span className="text-[#0284C7] font-semibold truncate max-w-[180px]">{fn.name}</span>
                             <span className="text-[9px] text-slate-500 truncate max-w-[120px]">
                               {fn.description.slice(0, 24)}...
                             </span>
@@ -719,12 +716,12 @@ export function CareerMatrixSection() {
                   </div>
 
                   {/* Action Link to Playground Simulation */}
-                  <div className="pt-3 mt-3 border-t border-slate-800">
+                  <div className="pt-3 mt-3 border-t border-slate-100">
                     <Link href={`/app/playground?tool=${tool.id}&tab=${tool.playgroundTab}`}>
                       <Button
                         variant="outline"
                         size="xs"
-                        className="w-full justify-between group-hover:border-sky-500/50 group-hover:bg-sky-500/10 group-hover:text-sky-300"
+                        className="w-full justify-between group-hover:border-[#0284C7] group-hover:bg-sky-50 group-hover:text-[#0284C7]"
                       >
                         <span className="flex items-center gap-1.5">
                           <Play className="w-3 h-3 fill-current" />
@@ -739,8 +736,8 @@ export function CareerMatrixSection() {
             </div>
 
             {filteredEcosystemTools.length === 0 && (
-              <div className="p-8 text-center text-slate-400 bg-slate-950 rounded-xl border border-slate-800">
-                <Search className="w-6 h-6 mx-auto mb-2 text-slate-500" />
+              <div className="p-8 text-center text-slate-500 bg-white rounded-lg border border-slate-200">
+                <Search className="w-6 h-6 mx-auto mb-2 text-slate-400" />
                 <p className="text-sm">No tools matched your search query.</p>
               </div>
             )}

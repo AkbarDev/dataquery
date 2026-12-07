@@ -70,7 +70,7 @@ export default function DashboardsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans">
       <AppNav />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
@@ -78,7 +78,7 @@ export default function DashboardsPage() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                 Executive Sales &amp; Margin Dashboard
               </h1>
               {user.plan === "free" && (
@@ -87,24 +87,24 @@ export default function DashboardsPage() {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Pinned visual widgets and real-time analytical KPIs.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Date Filter Dropdown */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200">
-              <Calendar className="w-3.5 h-3.5 text-sky-400" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800">
+              <Calendar className="w-3.5 h-3.5 text-[#0284C7]" />
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
                 className="bg-transparent border-none text-xs focus:outline-none cursor-pointer"
               >
-                <option value="Last 7 Days" className="bg-slate-900">Last 7 Days</option>
-                <option value="Last 30 Days" className="bg-slate-900">Last 30 Days</option>
-                <option value="Quarter-to-Date" className="bg-slate-900">Quarter-to-Date</option>
-                <option value="All Time" className="bg-slate-900">All Time</option>
+                <option value="Last 7 Days" className="bg-white">Last 7 Days</option>
+                <option value="Last 30 Days" className="bg-white">Last 30 Days</option>
+                <option value="Quarter-to-Date" className="bg-white">Quarter-to-Date</option>
+                <option value="All Time" className="bg-white">All Time</option>
               </select>
             </div>
 
@@ -114,7 +114,7 @@ export default function DashboardsPage() {
               size="xs"
               isLoading={isRefreshing}
               onClick={handleRefresh}
-              leftIcon={<RefreshCw className="w-3 h-3 text-slate-400" />}
+              leftIcon={<RefreshCw className="w-3 h-3 text-slate-600" />}
             >
               Refresh
             </Button>
@@ -124,7 +124,7 @@ export default function DashboardsPage() {
               variant="secondary"
               size="xs"
               onClick={handleScheduleClick}
-              leftIcon={<Clock className="w-3 h-3 text-sky-400" />}
+              leftIcon={<Clock className="w-3 h-3 text-[#0284C7]" />}
             >
               Schedule
             </Button>
@@ -134,7 +134,7 @@ export default function DashboardsPage() {
               variant="outline"
               size="xs"
               onClick={handleShareLink}
-              leftIcon={<Share2 className="w-3 h-3 text-sky-400" />}
+              leftIcon={<Share2 className="w-3 h-3 text-[#0284C7]" />}
             >
               Share
             </Button>
@@ -185,12 +185,12 @@ export default function DashboardsPage() {
         {/* Pinned Charts Grid */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider font-mono">
+            <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
               Pinned Visual Widgets ({pinnedWidgets.length})
             </h2>
             <button
               onClick={() => setSupersetIframeVisible(!supersetIframeVisible)}
-              className="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 font-mono cursor-pointer"
+              className="text-xs text-[#0284C7] hover:text-[#0284C7] flex items-center gap-1 font-mono cursor-pointer"
             >
               <span>{supersetIframeVisible ? "Hide" : "Show"} Embedded Apache Superset Slot</span>
               <ExternalLink className="w-3 h-3" />
@@ -236,11 +236,11 @@ export default function DashboardsPage() {
 
         {/* Apache Superset Embedded Slot Component */}
         {supersetIframeVisible && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden space-y-2 p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden space-y-2 p-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" size="sm">Apache Superset</Badge>
-                <span className="text-xs font-semibold text-slate-200">
+                <span className="text-xs font-semibold text-slate-800">
                   Embedded Dashboard Iframe Slot (Guest Token Auth)
                 </span>
               </div>
@@ -249,13 +249,13 @@ export default function DashboardsPage() {
               </span>
             </div>
 
-            <div className="w-full h-80 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center text-center p-6 space-y-3">
-              <Layers className="w-10 h-10 text-sky-400 opacity-60" />
+            <div className="w-full h-80 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center text-center p-6 space-y-3">
+              <Layers className="w-10 h-10 text-[#0284C7] opacity-60" />
               <div className="max-w-md space-y-1">
-                <h4 className="text-sm font-bold text-slate-100">
+                <h4 className="text-sm font-bold text-slate-900">
                   Superset Guest Token Iframe Container
                 </h4>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Simulated embedded iframe connection. When deployed in production alongside an internal Apache Superset container, guest token authentication mounts the native BI dashboard here seamlessly.
                 </p>
               </div>

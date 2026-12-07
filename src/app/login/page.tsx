@@ -25,7 +25,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex flex-col items-center justify-center p-4 font-sans">
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 flex flex-col items-center justify-center p-4 font-sans">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2 group mb-2">
@@ -33,32 +33,32 @@ export default function LoginPage() {
               <Terminal className="w-5 h-5 stroke-[2.5]" />
             </div>
           </Link>
-          <h1 className="text-xl font-bold text-slate-100">Log In to DataQuery</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-xl font-bold text-slate-900">Log In to DataQuery</h1>
+          <p className="text-xs text-slate-600">
             Access your visual playground, connected feeds, and dashboards.
           </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl space-y-4">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xl space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div>
-              <label className="block text-slate-300 font-medium mb-1">Email</label>
+              <label className="block text-slate-700 font-medium mb-1">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-sky-400"
+                className="w-full bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-sky-400"
               />
             </div>
             <div>
-              <label className="block text-slate-300 font-medium mb-1">Password</label>
+              <label className="block text-slate-700 font-medium mb-1">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-sky-400"
+                className="w-full bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-sky-400"
               />
             </div>
 
@@ -74,10 +74,10 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="pt-2 border-t border-slate-800/80 text-center">
+          <div className="pt-2 border-t border-slate-200 text-center">
             <Link
               href="/app/playground"
-              className="text-xs text-sky-400 hover:text-sky-300 font-medium"
+              className="text-xs text-[#0284C7] hover:text-[#0284C7] font-medium"
             >
               Skip login &amp; test with sample data →
             </Link>
@@ -86,7 +86,7 @@ export default function LoginPage() {
 
         <p className="text-center text-xs text-slate-500">
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="text-sky-400 hover:text-sky-300 font-semibold">
+          <Link href="/signup" className="text-[#0284C7] hover:text-[#0284C7] font-semibold">
             Sign up free
           </Link>
         </p>

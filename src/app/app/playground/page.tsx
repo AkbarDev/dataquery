@@ -14,7 +14,7 @@ export default function PlaygroundPage() {
   const showRightPanel = playgroundLayout === "split-right";
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0B0F17] text-slate-100 overflow-hidden font-sans">
+    <div className="h-screen w-screen flex flex-col bg-[#F4F6F9] text-slate-900 overflow-hidden font-sans">
       {/* 1. App Navigation Top Bar */}
       <AppNav />
 

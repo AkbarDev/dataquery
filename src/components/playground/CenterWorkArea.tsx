@@ -363,9 +363,9 @@ export function CenterWorkArea() {
   const isMaxResults = playgroundLayout === "max-results";
 
   return (
-    <div className="h-full flex flex-col bg-slate-900 border-r border-slate-800 text-slate-100 overflow-hidden">
+    <div className="h-full flex flex-col bg-[#F4F6F9] border-r border-slate-200 text-slate-900 overflow-hidden">
       {/* 1. Top Header Bar: Engine Tabs + Mode Toggle + Layout Switcher */}
-      <div className="px-3 py-2 border-b border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="px-3 py-1.5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar max-w-full">
           {/* Tab Bar: Python | SQL | Power BI | Statistics | PySpark | Hadoop | ML */}
           <Tabs
@@ -375,37 +375,37 @@ export function CenterWorkArea() {
               {
                 id: "python",
                 label: "Python (Pandas)",
-                icon: <span className="w-2 h-2 rounded-full bg-blue-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-blue-500" />,
               },
               {
                 id: "sql",
                 label: "DuckDB SQL",
-                icon: <span className="w-2 h-2 rounded-full bg-sky-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-[#0284C7]" />,
               },
               {
                 id: "dax",
                 label: "Power BI (DAX)",
-                icon: <span className="w-2 h-2 rounded-full bg-purple-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-purple-500" />,
               },
               {
                 id: "statistics",
                 label: "Statistics",
-                icon: <span className="w-2 h-2 rounded-full bg-emerald-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-emerald-500" />,
               },
               {
                 id: "pyspark",
                 label: "PySpark",
-                icon: <span className="w-2 h-2 rounded-full bg-amber-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-amber-500" />,
               },
               {
                 id: "hadoop",
                 label: "Hadoop",
-                icon: <span className="w-2 h-2 rounded-full bg-cyan-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-cyan-500" />,
               },
               {
                 id: "ml",
                 label: "Machine Learning",
-                icon: <span className="w-2 h-2 rounded-full bg-fuchsia-400" />,
+                icon: <span className="w-2 h-2 rounded-full bg-fuchsia-500" />,
               },
             ]}
             activeTab={activeLanguage}
@@ -416,7 +416,7 @@ export function CenterWorkArea() {
         {/* Right Header: Manual/Automate + Layout Switcher + Function Picker + Ask AI */}
         <div className="flex items-center space-x-2">
           {/* Layout Mode Selector (Database Benchmark Split vs Side-by-Side vs Maximize) */}
-          <div className="flex items-center p-0.5 bg-slate-900 rounded-lg border border-slate-800 text-xs">
+          <div className="flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200 text-xs">
             <button
               onClick={() => {
                 setPlaygroundLayout("split-bottom");
@@ -424,8 +424,8 @@ export function CenterWorkArea() {
               }}
               className={`p-1.5 rounded cursor-pointer transition-colors ${
                 isSplitBottom && !isResultsCollapsed
-                  ? "bg-slate-800 text-sky-400 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-[#0284C7] font-semibold shadow-2xs"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
               title="Split View (Top: Queries | Bottom: Output Results) [Database Benchmark Standard]"
             >
@@ -435,8 +435,8 @@ export function CenterWorkArea() {
               onClick={() => setPlaygroundLayout("split-right")}
               className={`p-1.5 rounded cursor-pointer transition-colors ${
                 playgroundLayout === "split-right"
-                  ? "bg-slate-800 text-sky-400 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-[#0284C7] font-semibold shadow-2xs"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
               title="Side-by-Side View (Right Panel Results)"
             >
@@ -454,8 +454,8 @@ export function CenterWorkArea() {
               }}
               className={`p-1.5 rounded cursor-pointer transition-colors ${
                 isResultsCollapsed || playgroundLayout === "max-editor"
-                  ? "bg-slate-800 text-sky-400 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-[#0284C7] font-semibold shadow-2xs"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
               title="Maximize Query Editor"
             >
@@ -464,26 +464,26 @@ export function CenterWorkArea() {
           </div>
 
           {/* Manual vs Automate Mode Toggle */}
-          <div className="flex items-center p-0.5 bg-slate-900 rounded-lg border border-slate-800 text-xs">
+          <div className="flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200 text-xs">
             <button
               onClick={() => setPlaygroundMode("manual")}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${
                 playgroundMode === "manual"
-                  ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-slate-900 font-semibold shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Manual
             </button>
             <button
               onClick={() => setPlaygroundMode("automate")}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1 cursor-pointer ${
+              className={`px-2.5 py-1 rounded font-medium transition-colors flex items-center gap-1 cursor-pointer ${
                 playgroundMode === "automate"
-                  ? "bg-sky-500/20 text-sky-300 font-semibold border border-sky-500/30 shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-[#0078D4] text-white font-semibold shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Sparkles className="w-3 h-3 text-sky-400" />
+              <Sparkles className={`w-3 h-3 ${playgroundMode === "automate" ? "text-white" : "text-[#0284C7]"}`} />
               <span>Automate</span>
             </button>
           </div>
@@ -492,7 +492,7 @@ export function CenterWorkArea() {
           <Button
             variant="outline"
             size="xs"
-            leftIcon={<SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />}
+            leftIcon={<SlidersHorizontal className="w-3.5 h-3.5 text-[#0284C7]" />}
             onClick={() => setIsFunctionPickerOpen(true)}
           >
             Functions
@@ -502,7 +502,7 @@ export function CenterWorkArea() {
           <Button
             variant="ghost"
             size="xs"
-            leftIcon={<Bot className="w-3.5 h-3.5 text-purple-400" />}
+            leftIcon={<Bot className="w-3.5 h-3.5 text-purple-600" />}
             onClick={() => setAIDrawerOpen(true)}
           >
             Ask AI
@@ -521,8 +521,8 @@ export function CenterWorkArea() {
         {isMaxResults ? (
           // FULL RESULTS VIEW
           <div className="h-full w-full flex flex-col">
-            <div className="p-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between text-xs">
-              <span className="font-mono text-slate-400 text-xs">
+            <div className="p-2 bg-white border-b border-slate-200 flex items-center justify-between text-xs">
+              <span className="font-mono text-slate-600 text-xs font-semibold">
                 Results Canvas (Maximized)
               </span>
               <Button
@@ -552,18 +552,18 @@ export function CenterWorkArea() {
                     : `${resultsSplitRatio}%`
                   : "100%",
               }}
-              className="w-full flex flex-col overflow-hidden min-h-[140px] bg-[#0d1117]"
+              className="w-full flex flex-col overflow-hidden min-h-[140px] bg-[#F4F6F9]"
             >
               <div className="flex-1 overflow-hidden relative flex flex-col">
                 {playgroundMode === "manual" ? (
                   // MANUAL MODE: Code Editor Area
-                  <div className="flex-1 flex flex-col h-full bg-[#0d1117] overflow-hidden">
+                  <div className="flex-1 flex flex-col h-full bg-[#F4F6F9] overflow-hidden">
                     {activeLanguage === "dax" ? (
                       // Power BI Visual Field Builder + DAX Formulas
                       <div className="flex-1 flex flex-col p-3 overflow-y-auto space-y-3">
-                        <div className="p-2.5 bg-slate-900/90 border border-slate-800 rounded-xl">
+                        <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs">
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider font-mono">
+                            <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider font-mono">
                               DAX Formula Bar
                             </span>
                             <Badge variant="dax" size="sm">
@@ -574,26 +574,26 @@ export function CenterWorkArea() {
                             type="text"
                             value={powerBiMeasure}
                             onChange={(e) => setPowerBiMeasure(e.target.value)}
-                            className="w-full bg-slate-950 font-mono text-xs text-purple-200 border border-slate-700/80 rounded-lg px-3 py-1.5 focus:outline-none focus:border-purple-400"
+                            className="w-full bg-slate-50 font-mono text-xs text-slate-900 border border-slate-300 rounded-md px-3 py-1.5 focus:outline-none focus:border-purple-500 focus:bg-white"
                             placeholder="Enter DAX measure e.g. Total Sales = SUM(Sales[Revenue])"
                           />
                         </div>
 
                         {/* Drag-Field Visual Builder */}
-                        <div className="p-3 bg-slate-900/50 border border-slate-800 rounded-xl space-y-2">
-                          <h4 className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-                            <Layers className="w-3.5 h-3.5 text-sky-400" />
+                        <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2">
+                          <h4 className="text-xs font-semibold text-slate-800 flex items-center gap-2">
+                            <Layers className="w-3.5 h-3.5 text-[#0284C7]" />
                             <span>Power BI Visual Axis Builder</span>
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1 font-mono">
+                              <label className="block text-[11px] text-slate-500 mb-1 font-mono">
                                 X-Axis (Category / Dimension)
                               </label>
                               <select
                                 value={powerBiCategoryCol}
                                 onChange={(e) => setPowerBiCategoryCol(e.target.value)}
-                                className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200"
+                                className="w-full bg-slate-50 border border-slate-300 rounded-md p-1.5 text-xs text-slate-900"
                               >
                                 {currentDataset.columns.map((c) => (
                                   <option key={c.name} value={c.name}>
@@ -603,13 +603,13 @@ export function CenterWorkArea() {
                               </select>
                             </div>
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1 font-mono">
+                              <label className="block text-[11px] text-slate-500 mb-1 font-mono">
                                 Y-Axis (Measure / Values)
                               </label>
                               <select
                                 value={powerBiMetricCol}
                                 onChange={(e) => setPowerBiMetricCol(e.target.value)}
-                                className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200"
+                                className="w-full bg-slate-50 border border-slate-300 rounded-md p-1.5 text-xs text-slate-900"
                               >
                                 {currentDataset.columns
                                   .filter((c) => c.type === "number")
@@ -625,13 +625,13 @@ export function CenterWorkArea() {
 
                         {/* Additional DAX measures textarea */}
                         <div className="flex-1 flex flex-col min-h-[100px]">
-                          <span className="text-[11px] text-slate-400 font-mono mb-1">
+                          <span className="text-[11px] text-slate-600 font-mono font-semibold mb-1">
                             Multi-Measure Script:
                           </span>
                           <textarea
                             value={daxCode}
                             onChange={(e) => setDaxCode(e.target.value)}
-                            className="w-full flex-1 p-2.5 bg-slate-950 text-slate-200 font-mono text-xs border border-slate-800 rounded-xl resize-none focus:outline-none focus:border-purple-400 leading-relaxed"
+                            className="w-full flex-1 p-3 bg-slate-900 text-slate-100 font-mono text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:border-purple-500 leading-relaxed"
                           />
                         </div>
                       </div>
@@ -677,7 +677,7 @@ export function CenterWorkArea() {
                       </div>
                     ) : (
                       // Monaco / Raw Code Textarea for Python or SQL
-                      <div className="flex-1 flex flex-col p-2">
+                      <div className="flex-1 flex flex-col p-2.5">
                         <textarea
                           value={activeLanguage === "python" ? pythonCode : sqlCode}
                           onChange={(e) =>
@@ -685,7 +685,7 @@ export function CenterWorkArea() {
                               ? setPythonCode(e.target.value)
                               : setSqlCode(e.target.value)
                           }
-                          className="w-full h-full p-3.5 bg-slate-950 text-slate-100 font-mono text-xs border border-slate-800/80 rounded-xl resize-none focus:outline-none focus:border-sky-400 leading-relaxed selection:bg-sky-500/30"
+                          className="w-full h-full p-3.5 bg-slate-900 text-slate-100 font-mono text-xs border border-slate-300 rounded-lg resize-none focus:outline-none focus:border-[#0284C7] leading-relaxed selection:bg-sky-500/30 shadow-inner"
                           spellCheck={false}
                           placeholder={
                             activeLanguage === "sql"
@@ -698,14 +698,14 @@ export function CenterWorkArea() {
                   </div>
                 ) : (
                   // AUTOMATE MODE: Preset Pipeline Selector & Stage Tracker
-                  <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-950/60">
+                  <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-[#F4F6F9]">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-sky-400" />
+                        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                          <Sparkles className="w-4 h-4 text-[#0284C7]" />
                           <span>Automated Intelligence Recipes</span>
                         </h3>
-                        <p className="text-xs text-slate-400 mt-0.5">
+                        <p className="text-xs text-slate-600 mt-0.5">
                           Select a workflow preset. One click compiles schema audits, aggregations, and charts.
                         </p>
                       </div>
@@ -713,7 +713,7 @@ export function CenterWorkArea() {
                       <Button
                         variant="outline"
                         size="xs"
-                        leftIcon={<Bot className="w-3.5 h-3.5 text-purple-400" />}
+                        leftIcon={<Bot className="w-3.5 h-3.5 text-purple-600" />}
                         onClick={() => {
                           setSelectedAutomatePreset("sales_summary");
                           toast.info("AI Suggestion Applied", "Recommended 'Executive Sales Summary' based on detected revenue columns.");
@@ -731,21 +731,21 @@ export function CenterWorkArea() {
                           <button
                             key={preset.id}
                             onClick={() => setSelectedAutomatePreset(preset.id)}
-                            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-sky-500/10 border-sky-400 text-slate-100 shadow-md shadow-sky-500/10"
-                                : "bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                                ? "bg-sky-50 border-[#0284C7] text-slate-900 shadow-xs"
+                                : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                             }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-xs text-slate-200">
+                              <span className="font-semibold text-xs text-slate-900">
                                 {preset.name}
                               </span>
                               {isSelected && (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-sky-400" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0284C7]" />
                               )}
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+                            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
                               {preset.desc}
                             </p>
                           </button>
@@ -755,35 +755,35 @@ export function CenterWorkArea() {
 
                     {/* Pipeline Stage Tracker */}
                     {automateSteps.length > 0 && (
-                      <div className="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
-                        <span className="text-xs font-semibold text-slate-200 uppercase tracking-wider font-mono">
+                      <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                        <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-mono">
                           Execution Stages Progress
                         </span>
                         <div className="space-y-1.5">
                           {automateSteps.map((step, idx) => (
                             <div
                               key={step.id}
-                              className="p-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between"
+                              className="p-2 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between"
                             >
                               <div className="flex items-center gap-2">
                                 <div
                                   className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                                     step.status === "completed"
-                                      ? "bg-emerald-500 text-slate-950"
+                                      ? "bg-emerald-600 text-white"
                                       : step.status === "running"
-                                      ? "bg-sky-500 text-slate-950 animate-pulse"
-                                      : "bg-slate-800 text-slate-400"
+                                      ? "bg-[#0284C7] text-white animate-pulse"
+                                      : "bg-slate-200 text-slate-600"
                                   }`}
                                 >
                                   {idx + 1}
                                 </div>
                                 <div>
-                                  <div className="text-xs font-medium text-slate-200">
+                                  <div className="text-xs font-medium text-slate-800">
                                     {step.title}
                                   </div>
                                 </div>
                               </div>
-                              <div className="text-[10px] font-mono text-slate-400">
+                              <div className="text-[10px] font-mono text-slate-500">
                                 {step.status === "completed" && `${step.durationMs || 24}ms`}
                                 {step.status === "running" && "Running..."}
                                 {step.status === "pending" && "Queued"}
@@ -798,7 +798,7 @@ export function CenterWorkArea() {
               </div>
 
               {/* Bottom Action Command Bar of Queries Workspace */}
-              <div className="px-3 py-1.5 border-t border-slate-800 bg-slate-950 flex items-center justify-between shrink-0">
+              <div className="px-3 py-1.5 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
                 <div className="flex items-center space-x-2">
                   {playgroundMode === "manual" ? (
                     <Button
@@ -852,14 +852,14 @@ export function CenterWorkArea() {
             {isSplitBottom && !isResultsCollapsed && (
               <div
                 onMouseDown={handleStartDrag}
-                className={`h-7 bg-slate-950 border-y border-slate-800 flex items-center justify-between px-3 text-xs select-none hover:bg-slate-900 transition-colors cursor-row-resize shrink-0 z-10 ${
-                  isDraggingSplit ? "bg-sky-500/10 border-sky-500/50" : ""
+                className={`h-7 bg-slate-100 border-y border-slate-200 flex items-center justify-between px-3 text-xs select-none hover:bg-slate-200/70 transition-colors cursor-row-resize shrink-0 z-10 ${
+                  isDraggingSplit ? "bg-sky-50 border-[#0284C7]" : ""
                 }`}
                 title="Drag to resize queries vs output results"
               >
                 {/* Left: Execution Status Telemetry */}
-                <div className="flex items-center gap-2 text-slate-400 font-mono text-[11px]">
-                  <span className="flex items-center gap-1.5 text-emerald-400">
+                <div className="flex items-center gap-2 text-slate-600 font-mono text-[11px]">
+                  <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>Results</span>
                   </span>
@@ -872,7 +872,7 @@ export function CenterWorkArea() {
                 </div>
 
                 {/* Center: Drag Grip Indicator */}
-                <div className="flex items-center gap-1 text-slate-500 hover:text-slate-300 transition-colors">
+                <div className="flex items-center gap-1 text-slate-500 hover:text-slate-800 transition-colors">
                   <GripHorizontal className="w-4 h-4" />
                   <span className="text-[10px] font-mono hidden sm:inline">Split Canvas</span>
                 </div>
@@ -884,10 +884,10 @@ export function CenterWorkArea() {
                       e.stopPropagation();
                       setResultsSplitRatio(50);
                     }}
-                    className={`px-1.5 py-0.5 rounded border border-slate-800 hover:border-slate-700 cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded border cursor-pointer ${
                       resultsSplitRatio === 50
-                        ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
-                        : "bg-slate-900 text-slate-400 hover:text-white"
+                        ? "bg-[#0284C7] text-white border-[#0284C7]"
+                        : "bg-white text-slate-600 border-slate-300 hover:text-slate-900"
                     }`}
                     title="50% Queries / 50% Results"
                   >
@@ -898,10 +898,10 @@ export function CenterWorkArea() {
                       e.stopPropagation();
                       setResultsSplitRatio(68);
                     }}
-                    className={`px-1.5 py-0.5 rounded border border-slate-800 hover:border-slate-700 cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded border cursor-pointer ${
                       resultsSplitRatio === 68
-                        ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
-                        : "bg-slate-900 text-slate-400 hover:text-white"
+                        ? "bg-[#0284C7] text-white border-[#0284C7]"
+                        : "bg-white text-slate-600 border-slate-300 hover:text-slate-900"
                     }`}
                     title="70% Queries / 30% Results"
                   >
@@ -912,10 +912,10 @@ export function CenterWorkArea() {
                       e.stopPropagation();
                       setResultsSplitRatio(32);
                     }}
-                    className={`px-1.5 py-0.5 rounded border border-slate-800 hover:border-slate-700 cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded border cursor-pointer ${
                       resultsSplitRatio === 32
-                        ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
-                        : "bg-slate-900 text-slate-400 hover:text-white"
+                        ? "bg-[#0284C7] text-white border-[#0284C7]"
+                        : "bg-white text-slate-600 border-slate-300 hover:text-slate-900"
                     }`}
                     title="30% Queries / 70% Results"
                   >
@@ -926,7 +926,7 @@ export function CenterWorkArea() {
                       e.stopPropagation();
                       setIsResultsCollapsed(true);
                     }}
-                    className="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer"
+                    className="px-1.5 py-0.5 rounded bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-300 cursor-pointer"
                     title="Collapse Results"
                   >
                     <ChevronDown className="w-3 h-3" />
@@ -954,18 +954,18 @@ export function CenterWorkArea() {
             {isSplitBottom && isResultsCollapsed && (
               <div
                 onClick={() => setIsResultsCollapsed(false)}
-                className="h-8 bg-slate-950 border-t border-slate-800 flex items-center justify-between px-3 text-xs cursor-pointer hover:bg-slate-900 transition-colors text-slate-300 shrink-0 font-mono"
+                className="h-8 bg-white border-t border-slate-200 flex items-center justify-between px-3 text-xs cursor-pointer hover:bg-slate-50 transition-colors text-slate-700 shrink-0 font-mono"
               >
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="font-semibold text-sky-400">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="font-semibold text-[#0284C7]">
                     Results Available ({lastResult.rows?.length || 0} rows)
                   </span>
                   <span className="text-slate-500">
                     • Execution Time: {lastResult.executionTimeMs || 18.4}ms
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-sky-400 text-xs">
+                <div className="flex items-center gap-1.5 text-[#0284C7] text-xs font-semibold">
                   <span>Expand Output Results</span>
                   <ChevronUp className="w-3.5 h-3.5" />
                 </div>
@@ -992,20 +992,20 @@ export function CenterWorkArea() {
                 value={functionSearch}
                 onChange={(e) => setFunctionSearch(e.target.value)}
                 placeholder="Search functions (e.g. groupby, Z-score, CALCULATE)..."
-                className="w-full bg-slate-950 pl-9 pr-3 py-2 rounded-lg border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-sky-400"
+                className="w-full bg-slate-50 pl-9 pr-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-[#0284C7] focus:bg-white"
               />
             </div>
 
             {/* Level Filter Buttons */}
-            <div className="flex items-center space-x-1 p-1 bg-slate-950 rounded-lg border border-slate-800 text-xs">
+            <div className="flex items-center space-x-1 p-1 bg-slate-100 rounded-md border border-slate-200 text-xs">
               {(["all", "basic", "intermediate", "advanced"] as const).map((lvl) => (
                 <button
                   key={lvl}
                   onClick={() => setFunctionLevelFilter(lvl)}
                   className={`px-2.5 py-1 rounded capitalize transition-colors cursor-pointer ${
                     functionLevelFilter === lvl
-                      ? "bg-slate-800 text-sky-400 font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-white text-[#0284C7] font-semibold shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {lvl}
@@ -1024,11 +1024,11 @@ export function CenterWorkArea() {
               filteredFunctions.map((fn) => (
                 <div
                   key={fn.id}
-                  className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 hover:border-slate-700 flex items-start justify-between gap-4 transition-colors group"
+                  className="p-3 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-start justify-between gap-4 transition-colors group"
                 >
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-xs text-slate-100">
+                      <span className="font-mono font-semibold text-xs text-slate-900">
                         {fn.name}
                       </span>
                       <Badge
@@ -1047,8 +1047,8 @@ export function CenterWorkArea() {
                         <LockBadge />
                       )}
                     </div>
-                    <p className="text-xs text-slate-400">{fn.description}</p>
-                    <code className="text-[11px] font-mono text-sky-400 block bg-slate-900 px-2 py-1 rounded mt-1 overflow-x-auto">
+                    <p className="text-xs text-slate-600">{fn.description}</p>
+                    <code className="text-[11px] font-mono text-[#0284C7] block bg-white border border-slate-200 px-2 py-1 rounded mt-1 overflow-x-auto">
                       {fn.example}
                     </code>
                   </div>

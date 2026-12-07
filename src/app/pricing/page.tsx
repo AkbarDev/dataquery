@@ -31,17 +31,17 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans selection:bg-sky-500/20 selection:text-sky-300">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans selection:bg-sky-500/20 selection:text-[#0284C7]">
       <PublicNav />
 
       <main className="flex-1 py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full">
         {/* Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto mb-16">
           <Badge variant="pro" size="md">Community Open Source</Badge>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
             100% Free &amp; Open Source Forever
           </h1>
-          <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             No credit cards. No artificial tier paywalls. No vendor lock-in. <br />
             DataQuery is powered by local browser WebAssembly (DuckDB &amp; Pyodide) so you get enterprise-grade analytical horsepower without server bills.
           </p>
@@ -75,45 +75,45 @@ export default function PricingPage() {
 
         {/* Why Open Source Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center text-[#0284C7]">
               <Zap className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-100">Zero Server Costs</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-900">Zero Server Costs</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               Queries execute directly on your local CPU and GPU via DuckDB-WASM and Pyodide. Because we don't pay massive cloud computing bills, we never have to charge you.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-700">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-100">Total Data Privacy</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-900">Total Data Privacy</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               Your raw datasets never leave your machine. No telemetry trackers, no secret uploads, and no compliance headaches. Ideal for sensitive financial, healthcare, and enterprise data.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-700">
               <Heart className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-100">Community Owned</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h3 className="text-base font-bold text-slate-900">Community Owned</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
               DataQuery is built under a permissive open-source license. Inspect the code, contribute custom recipes, or host your own internal team instance freely.
             </p>
           </div>
         </div>
 
         {/* Comparison Table */}
-        <div className="max-w-4xl mx-auto rounded-2xl border border-slate-800 bg-slate-900/40 overflow-hidden shadow-2xl">
-          <div className="p-6 border-b border-slate-800 bg-slate-950/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-2xl">
+          <div className="p-6 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
                 DataQuery Open Source vs. Traditional SaaS
               </h3>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 See how community-driven local analytics compares with expensive vendor subscriptions.
               </p>
             </div>
@@ -121,28 +121,28 @@ export default function PricingPage() {
           </div>
 
           <div className="divide-y divide-slate-800/80 text-xs">
-            <div className="grid grid-cols-3 p-4 bg-slate-950 font-semibold text-slate-300">
+            <div className="grid grid-cols-3 p-4 bg-slate-50 font-semibold text-slate-700">
               <span>Capability / Metric</span>
-              <span className="text-center text-slate-400">Traditional Data Tools</span>
-              <span className="text-center text-sky-400">DataQuery.in (Open Source)</span>
+              <span className="text-center text-slate-600">Traditional Data Tools</span>
+              <span className="text-center text-[#0284C7]">DataQuery.in (Open Source)</span>
             </div>
 
             {features.map((feat, i) => (
-              <div key={i} className="grid grid-cols-3 p-4 items-center hover:bg-slate-900/40 transition-colors">
-                <span className="text-slate-300 font-medium">{feat.name}</span>
-                <span className="text-center text-slate-400 font-mono text-[11px]">
+              <div key={i} className="grid grid-cols-3 p-4 items-center hover:bg-slate-50 transition-colors">
+                <span className="text-slate-700 font-medium">{feat.name}</span>
+                <span className="text-center text-slate-600 font-mono text-[11px]">
                   {feat.saas}
                 </span>
-                <span className="text-center text-emerald-400 font-semibold font-mono text-[11px] flex items-center justify-center gap-1.5">
-                  <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="text-center text-emerald-700 font-semibold font-mono text-[11px] flex items-center justify-center gap-1.5">
+                  <Check className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>{feat.dq}</span>
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="p-6 bg-slate-950/60 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-slate-400">
+          <div className="p-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-xs text-slate-600">
               Ready to explore your data without limits? No signup required.
             </div>
             <Link href="/app/playground">

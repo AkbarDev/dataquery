@@ -37,28 +37,28 @@ export function Badge({
   };
 
   const variantStyles = {
-    default: "bg-slate-800 text-slate-200 border border-slate-700",
-    secondary: "bg-slate-700/50 text-slate-300",
-    outline: "bg-transparent text-slate-300 border border-slate-700",
+    default: "bg-slate-100 text-slate-700 border border-slate-200",
+    secondary: "bg-slate-100 text-slate-600 border border-slate-200/60",
+    outline: "bg-white text-slate-700 border border-slate-300",
     success:
-      "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+      "bg-emerald-50 text-emerald-700 border border-emerald-200",
     warning:
-      "bg-amber-500/10 text-amber-400 border border-amber-500/20",
+      "bg-amber-50 text-amber-700 border border-amber-200",
     danger:
-      "bg-red-500/10 text-red-400 border border-red-500/20",
-    info: "bg-sky-500/10 text-sky-400 border border-sky-500/20",
+      "bg-red-50 text-red-700 border border-red-200",
+    info: "bg-sky-50 text-sky-700 border border-sky-200",
     python:
-      "bg-blue-500/15 text-blue-400 border border-blue-500/30 font-mono",
-    sql: "bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono",
-    dax: "bg-purple-500/15 text-purple-400 border border-purple-500/30 font-mono",
+      "bg-blue-50 text-blue-700 border border-blue-200 font-mono",
+    sql: "bg-sky-50 text-sky-700 border border-sky-200 font-mono",
+    dax: "bg-purple-50 text-purple-700 border border-purple-200 font-mono",
     statistics:
-      "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono",
+      "bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono",
     pyspark:
-      "bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono",
+      "bg-amber-50 text-amber-700 border border-amber-200 font-mono",
     hadoop:
-      "bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-mono",
-    ml: "bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-500/30 font-mono",
-    pro: "bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300 border border-amber-500/40 font-semibold",
+      "bg-cyan-50 text-cyan-700 border border-cyan-200 font-mono",
+    ml: "bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 font-mono",
+    pro: "bg-sky-50 text-[#0284C7] border border-sky-200 font-semibold",
   };
 
   return (

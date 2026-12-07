@@ -80,42 +80,42 @@ export default function FunctionLibraryPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans">
       <PublicNav />
 
       <main className="flex-1 py-14 px-4 sm:px-6 max-w-7xl mx-auto w-full">
         {/* Header */}
         <div className="text-center space-y-3 max-w-2xl mx-auto mb-10">
           <Badge variant="info" size="md">140+ Pre-Configured Functions &amp; ML Models</Badge>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
             The DataQuery Function Library
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-600">
             Search curated transformations across Python Pandas, DuckDB SQL, Power BI DAX, Statistics, PySpark, Hadoop, and 16 Machine Learning algorithms explained simply. Click to test on your own data instantly.
           </p>
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4 mb-8">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-4 mb-8">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             {/* Search Input */}
             <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search functions by name, operation, or formula (e.g. ANOVA, Spark Window, Random Forest, CALCULATE)..."
-                className="w-full bg-slate-950 pl-9 pr-3 py-2.5 rounded-xl border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full bg-slate-50 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
               />
             </div>
 
             {/* Language Filter */}
-            <div className="flex items-center flex-wrap gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+            <div className="flex items-center flex-wrap gap-1 p-1 bg-slate-50 rounded-xl border border-slate-200 text-xs">
               <button
                 onClick={() => setSelectedLanguage("all")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "all" ? "bg-slate-800 text-slate-100 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "all" ? "bg-slate-800 text-slate-900 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 All ({SEEDED_FUNCTIONS.length})
@@ -123,7 +123,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("python")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "python" ? "bg-blue-500/20 text-blue-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "python" ? "bg-blue-500/20 text-blue-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Python
@@ -131,7 +131,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("sql")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "sql" ? "bg-sky-500/20 text-sky-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "sql" ? "bg-sky-500/20 text-[#0284C7] font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 SQL
@@ -139,7 +139,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("dax")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "dax" ? "bg-purple-500/20 text-purple-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "dax" ? "bg-purple-500/20 text-purple-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 DAX
@@ -147,7 +147,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("statistics")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "statistics" ? "bg-emerald-500/20 text-emerald-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "statistics" ? "bg-emerald-500/20 text-emerald-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Statistics
@@ -155,7 +155,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("pyspark")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "pyspark" ? "bg-amber-500/20 text-amber-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "pyspark" ? "bg-amber-500/20 text-amber-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 PySpark
@@ -163,7 +163,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("hadoop")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "hadoop" ? "bg-cyan-500/20 text-cyan-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "hadoop" ? "bg-cyan-500/20 text-cyan-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Hadoop
@@ -171,7 +171,7 @@ export default function FunctionLibraryPage() {
               <button
                 onClick={() => setSelectedLanguage("ml")}
                 className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                  selectedLanguage === "ml" ? "bg-fuchsia-500/20 text-fuchsia-300 font-semibold" : "text-slate-400 hover:text-white"
+                  selectedLanguage === "ml" ? "bg-fuchsia-500/20 text-fuchsia-300 font-semibold" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Machine Learning
@@ -179,13 +179,13 @@ export default function FunctionLibraryPage() {
             </div>
 
             {/* Level Filter */}
-            <div className="flex items-center space-x-1 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs shrink-0">
+            <div className="flex items-center space-x-1 p-1 bg-slate-50 rounded-xl border border-slate-200 text-xs shrink-0">
               {(["all", "basic", "intermediate", "advanced"] as const).map((lvl) => (
                 <button
                   key={lvl}
                   onClick={() => setSelectedLevel(lvl)}
                   className={`px-2.5 py-1.5 rounded-lg capitalize transition-colors cursor-pointer ${
-                    selectedLevel === lvl ? "bg-slate-800 text-sky-400 font-semibold" : "text-slate-400 hover:text-white"
+                    selectedLevel === lvl ? "bg-slate-800 text-[#0284C7] font-semibold" : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {lvl}
@@ -201,7 +201,7 @@ export default function FunctionLibraryPage() {
             return (
               <div
                 key={fn.id}
-                className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between group shadow-sm"
+                className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between group shadow-sm"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -222,20 +222,20 @@ export default function FunctionLibraryPage() {
                     </Badge>
                   </div>
 
-                  <h3 className="font-mono font-bold text-sm text-slate-100 group-hover:text-sky-300 transition-colors">
+                  <h3 className="font-mono font-bold text-sm text-slate-900 group-hover:text-[#0284C7] transition-colors">
                     {fn.name}
                   </h3>
 
-                  <p className="text-xs text-slate-400 leading-relaxed min-h-[38px]">
+                  <p className="text-xs text-slate-600 leading-relaxed min-h-[38px]">
                     {fn.description}
                   </p>
 
-                  <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800/80 font-mono text-[11px] text-sky-300 overflow-x-auto">
+                  <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 font-mono text-[11px] text-[#0284C7] overflow-x-auto">
                     <code>{fn.example}</code>
                   </div>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-800/80 flex items-center gap-2">
+                <div className="pt-4 mt-4 border-t border-slate-200 flex items-center gap-2">
                   <Button
                     variant="glow"
                     size="xs"
