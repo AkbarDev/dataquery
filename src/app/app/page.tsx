@@ -27,17 +27,17 @@ export default function WorkspaceHomePage() {
   const plan = PLAN_CONFIGS[user.plan];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans">
       <AppNav />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8">
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               Welcome back, {user.name}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
               Here is your data engineering and analytical workspace overview.
             </p>
           </div>
@@ -60,20 +60,20 @@ export default function WorkspaceHomePage() {
 
         {/* Quick Start Options */}
         <div className="space-y-3">
-          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider font-mono">
+          <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
             Quick Start Actions
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Link href="/app/playground" className="group">
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-sky-500/50 transition-all flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-sky-500/10 text-sky-400 group-hover:scale-105 transition-transform">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-sky-500/50 transition-all flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-sky-500/10 text-[#0284C7] group-hover:scale-105 transition-transform">
                   <Play className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100 group-hover:text-sky-300 transition-colors">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#0284C7] transition-colors">
                     Visual Playground
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     Analyze data in Python, SQL, or DAX with instant chart rendering.
                   </p>
                 </div>
@@ -81,15 +81,15 @@ export default function WorkspaceHomePage() {
             </Link>
 
             <Link href="/app/playground" className="group">
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-emerald-500/50 transition-all flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 group-hover:scale-105 transition-transform">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500/50 transition-all flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 group-hover:scale-105 transition-transform">
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100 group-hover:text-emerald-300 transition-colors">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-300 transition-colors">
                     Upload Dataset
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     Drag and drop CSV or Excel files with auto-schema profiling.
                   </p>
                 </div>
@@ -97,15 +97,15 @@ export default function WorkspaceHomePage() {
             </Link>
 
             <Link href="/app/connectors" className="group">
-              <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-purple-500/50 transition-all flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400 group-hover:scale-105 transition-transform">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-purple-500/50 transition-all flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-purple-500/10 text-purple-700 group-hover:scale-105 transition-transform">
                   <Boxes className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100 group-hover:text-purple-300 transition-colors">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-purple-300 transition-colors">
                     Live Connectors
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     Stream data from Google Sheets, MySQL, Shopify, or REST APIs.
                   </p>
                 </div>
@@ -117,30 +117,30 @@ export default function WorkspaceHomePage() {
         {/* Recent Datasets & Projects */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider font-mono">
+            <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-wider font-mono">
               Recent Datasets ({loadedDatasets.length})
             </h2>
             <Link
               href="/app/playground"
-              className="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 font-medium"
+              className="text-xs text-[#0284C7] hover:text-[#0284C7] flex items-center gap-1 font-medium"
             >
               <span>Open active in playground</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 divide-y divide-slate-800 overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-800 overflow-hidden">
             {loadedDatasets.map((ds) => (
               <div
                 key={ds.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-900/80 transition-colors"
+                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-slate-800 text-sky-400">
+                  <div className="p-2.5 rounded-xl bg-slate-800 text-[#0284C7]">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-slate-100">{ds.name}</h4>
+                    <h4 className="text-xs font-bold text-slate-900">{ds.name}</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5 font-mono">
                       {ds.fileName} · {ds.rowCount.toLocaleString()} rows · {ds.columns.length} columns
                     </p>

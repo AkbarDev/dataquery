@@ -49,32 +49,32 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans">
       <AppNav />
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">Workspace Settings</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold text-slate-900">Workspace Settings</h1>
+          <p className="text-xs text-slate-600 mt-0.5">
             Manage your account profile, plan limits, API tokens, and privacy controls.
           </p>
         </div>
 
         {/* 1. Profile Section */}
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
-            <User className="w-4 h-4 text-sky-400" />
-            <h2 className="text-sm font-bold text-slate-100">User Profile</h2>
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
+            <User className="w-4 h-4 text-[#0284C7]" />
+            <h2 className="text-sm font-bold text-slate-900">User Profile</h2>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-700 bg-slate-800">
+              <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-300 bg-slate-800">
                 <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">{user.name}</h3>
-                <p className="text-xs text-slate-400">{user.email}</p>
+                <h3 className="text-sm font-semibold text-slate-900">{user.name}</h3>
+                <p className="text-xs text-slate-600">{user.email}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="pro" size="sm">
                     Community Open Source (All Features Unlocked)
@@ -94,19 +94,19 @@ export default function SettingsPage() {
         </div>
 
         {/* 2. Usage Quotas & Limits */}
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-purple-400" />
-              <h2 className="text-sm font-bold text-slate-100">Local Execution &amp; Resource Allocation</h2>
+              <Database className="w-4 h-4 text-purple-700" />
+              <h2 className="text-sm font-bold text-slate-900">Local Execution &amp; Resource Allocation</h2>
             </div>
-            <span className="text-xs font-mono text-emerald-400">100% Client-Side Engine</span>
+            <span className="text-xs font-mono text-emerald-700">100% Client-Side Engine</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <span className="text-[10px] text-slate-500 uppercase block">Analytical Operations</span>
-              <div className="text-xl font-bold text-slate-100">
+              <div className="text-xl font-bold text-slate-900">
                 {usage.runsToday} / Unlimited
               </div>
               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -117,9 +117,9 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <span className="text-[10px] text-slate-500 uppercase block">Copilot AI Insights</span>
-              <div className="text-xl font-bold text-slate-100">
+              <div className="text-xl font-bold text-slate-900">
                 {usage.aiPromptsThisMonth} / Unlimited
               </div>
               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -130,12 +130,12 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <span className="text-[10px] text-slate-500 uppercase block">Dataset Processing Limit</span>
-              <div className="text-xl font-bold text-slate-100">
+              <div className="text-xl font-bold text-slate-900">
                 RAM-Bound
               </div>
-              <span className="text-[10px] text-emerald-400 block font-sans">
+              <span className="text-[10px] text-emerald-700 block font-sans">
                 Up to 100M+ rows via DuckDB-WASM
               </span>
             </div>
@@ -143,13 +143,13 @@ export default function SettingsPage() {
         </div>
 
         {/* 3. API Keys */}
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
-            <Key className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-bold text-slate-100">API Tokens</h2>
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
+            <Key className="w-4 h-4 text-amber-600" />
+            <h2 className="text-sm font-bold text-slate-900">API Tokens</h2>
           </div>
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             Use this bearer token to authenticate programmatic requests against <code>/api</code> endpoints.
           </p>
 
@@ -158,13 +158,13 @@ export default function SettingsPage() {
               type="text"
               readOnly
               value={apiKey}
-              className="flex-1 p-2.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-xs text-slate-300 focus:outline-none"
+              className="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs text-slate-700 focus:outline-none"
             />
             <Button
               variant="outline"
               size="sm"
               onClick={handleCopyKey}
-              leftIcon={copiedKey ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              leftIcon={copiedKey ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
             >
               {copiedKey ? "Copied" : "Copy"}
             </Button>
@@ -182,31 +182,31 @@ export default function SettingsPage() {
         </div>
 
         {/* 4. Security & Data Privacy Controls */}
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
-            <Shield className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-sm font-bold text-slate-100">Data Privacy &amp; Security Controls</h2>
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
+            <Shield className="w-4 h-4 text-emerald-700" />
+            <h2 className="text-sm font-bold text-slate-900">Data Privacy &amp; Security Controls</h2>
           </div>
 
-          <div className="space-y-3 text-xs text-slate-300">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="space-y-3 text-xs text-slate-700">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div>
-                <span className="font-semibold text-slate-100 block">Client-Side Memory Sandbox</span>
-                <span className="text-[11px] text-slate-400">Datasets are parsed in-browser via WebAssembly.</span>
+                <span className="font-semibold text-slate-900 block">Client-Side Memory Sandbox</span>
+                <span className="text-[11px] text-slate-600">Datasets are parsed in-browser via WebAssembly.</span>
               </div>
               <Badge variant="success" size="sm">Active</Badge>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div>
-                <span className="font-semibold text-slate-100 block">Zero Raw Data Telemetry</span>
-                <span className="text-[11px] text-slate-400">File contents are never transmitted to analytics trackers.</span>
+                <span className="font-semibold text-slate-900 block">Zero Raw Data Telemetry</span>
+                <span className="text-[11px] text-slate-600">File contents are never transmitted to analytics trackers.</span>
               </div>
               <Badge variant="success" size="sm">Enforced</Badge>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
             <Button
               variant="outline"
               size="xs"
@@ -234,7 +234,7 @@ export default function SettingsPage() {
         title="Confirm Account & Data Deletion"
         description="Are you certain you wish to erase your workspace data? This action cannot be reversed."
       >
-        <div className="space-y-4 text-xs text-slate-300">
+        <div className="space-y-4 text-xs text-slate-700">
           <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-2 text-red-300">
             <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
             <span>All pinned dashboards, recipes, and cached datasets will be destroyed permanently.</span>

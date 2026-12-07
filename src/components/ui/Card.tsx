@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-slate-900/80 border border-slate-800 rounded-xl shadow-sm overflow-hidden",
+        "bg-white border border-slate-200 rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("px-5 py-4 border-b border-slate-800/80 flex items-center justify-between", className)}
+      className={cn("px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between", className)}
       {...props}
     >
       {children}
@@ -41,7 +41,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-sm font-semibold text-slate-100", className)}
+      className={cn("text-sm font-semibold text-slate-900", className)}
       {...props}
     >
       {children}
@@ -55,7 +55,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-xs text-slate-400 mt-0.5", className)} {...props}>
+    <p className={cn("text-xs text-slate-500 mt-0.5", className)} {...props}>
       {children}
     </p>
   );
@@ -80,7 +80,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("px-5 py-3 border-t border-slate-800/80 bg-slate-950/40 flex items-center", className)}
+      className={cn("px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center", className)}
       {...props}
     >
       {children}

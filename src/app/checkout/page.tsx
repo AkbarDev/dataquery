@@ -16,39 +16,39 @@ import { GithubIcon } from "@/components/ui/GithubIcon";
 
 export default function CheckoutPage() {
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex flex-col items-center justify-center p-4 font-sans selection:bg-sky-500/20 selection:text-sky-300">
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 flex flex-col items-center justify-center p-4 font-sans selection:bg-sky-500/20 selection:text-[#0284C7]">
       <div className="w-full max-w-lg space-y-6 text-center">
         {/* Open Source Banner */}
         <div className="p-8 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/30 shadow-2xl space-y-6">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shadow-lg shadow-sky-500/10">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-[#0284C7] shadow-lg shadow-sky-500/10">
             <Heart className="w-7 h-7 fill-sky-400/20" />
           </div>
 
           <div className="space-y-2">
             <Badge variant="pro" size="md">Community Open Source</Badge>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-100">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               No Checkout Needed
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
               DataQuery is <strong>100% Free &amp; Open Source</strong>. There are no paid tiers, no credit cards required, and no hidden subscriptions.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-left space-y-2.5 text-xs text-slate-300">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2.5 text-xs text-slate-700">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Full DuckDB SQL &amp; Python WASM Execution</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>All 90 analytical formulas &amp; DAX measures</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Unlimited file size uploads &amp; row capacity</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Automate recipes &amp; unbranded PDF exports</span>
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function CheckoutPage() {
 
         <Link
           href="/"
-          className="inline-block text-xs text-slate-400 hover:text-slate-200 transition-colors"
+          className="inline-block text-xs text-slate-600 hover:text-slate-800 transition-colors"
         >
           ← Return to DataQuery Home
         </Link>

@@ -36,33 +36,33 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer";
+      "inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer";
 
     const sizeStyles = {
-      xs: "text-xs px-2 py-1 rounded gap-1",
-      sm: "text-xs px-2.5 py-1.5 rounded-md gap-1.5",
-      md: "text-sm px-3.5 py-2 rounded-lg gap-2",
-      lg: "text-base px-5 py-2.5 rounded-xl gap-2.5 font-semibold",
+      xs: "text-xs px-2.5 py-1 rounded gap-1",
+      sm: "text-xs px-3 py-1.5 rounded-md gap-1.5",
+      md: "text-sm px-4 py-2 rounded-md gap-2",
+      lg: "text-sm px-5 py-2.5 rounded-md gap-2 font-semibold",
     };
 
     const variantStyles = {
       primary:
-        "bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold shadow-sm hover:shadow-sky-500/20 active:translate-y-px",
-      glow: "bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold shadow-lg shadow-sky-500/30 hover:shadow-sky-500/50 active:translate-y-px border border-sky-300/40",
+        "bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold shadow-xs active:translate-y-px",
+      glow: "bg-[#0078D4] hover:bg-[#106EBE] text-white font-semibold shadow-sm active:translate-y-px border border-[#0078D4]",
       secondary:
-        "bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700/80 active:translate-y-px",
+        "bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-2xs active:translate-y-px",
       outline:
-        "bg-transparent hover:bg-slate-800/60 text-slate-200 border border-slate-700 active:translate-y-px",
+        "bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 active:translate-y-px",
       ghost:
-        "bg-transparent hover:bg-slate-800/60 text-slate-300 hover:text-white",
+        "bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900",
       danger:
-        "bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 active:translate-y-px",
+        "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:translate-y-px",
       "accent-sql":
-        "bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30",
+        "bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200",
       "accent-python":
-        "bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30",
+        "bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200",
       "accent-dax":
-        "bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30",
+        "bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200",
     };
 
     return (

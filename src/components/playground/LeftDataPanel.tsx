@@ -127,20 +127,20 @@ export function LeftDataPanel() {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case "number":
-        return <Hash className="w-3.5 h-3.5 text-sky-400" />;
+        return <Hash className="w-3.5 h-3.5 text-emerald-600" />;
       case "date":
-        return <Calendar className="w-3.5 h-3.5 text-purple-400" />;
+        return <Calendar className="w-3.5 h-3.5 text-purple-600" />;
       case "boolean":
-        return <ToggleLeft className="w-3.5 h-3.5 text-amber-400" />;
+        return <ToggleLeft className="w-3.5 h-3.5 text-amber-600" />;
       default:
-        return <Type className="w-3.5 h-3.5 text-slate-400" />;
+        return <Type className="w-3.5 h-3.5 text-[#0284C7]" />;
     }
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-950 border-r border-slate-800 text-xs text-slate-300 overflow-y-auto">
+    <div className="h-full flex flex-col bg-white border-r border-slate-200 text-xs text-slate-700 overflow-y-auto">
       {/* 1. File Upload Dropzone */}
-      <div className="p-3 border-b border-slate-800/80">
+      <div className="p-3 border-b border-slate-200">
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -155,10 +155,10 @@ export function LeftDataPanel() {
             }
           }}
           onClick={() => fileInputRef.current?.click()}
-          className={`border border-dashed rounded-xl p-3.5 text-center transition-all cursor-pointer ${
+          className={`border border-dashed rounded-lg p-3.5 text-center transition-all cursor-pointer ${
             isDragging
-              ? "border-sky-400 bg-sky-500/10"
-              : "border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900"
+              ? "border-[#0284C7] bg-sky-50"
+              : "border-slate-300 bg-slate-50/70 hover:border-[#0284C7] hover:bg-sky-50/40"
           }`}
         >
           <input
@@ -170,8 +170,8 @@ export function LeftDataPanel() {
               if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
             }}
           />
-          <UploadCloud className="w-5 h-5 mx-auto text-sky-400 mb-1.5" />
-          <p className="font-semibold text-slate-200 text-xs">
+          <UploadCloud className="w-5 h-5 mx-auto text-[#0284C7] mb-1.5" />
+          <p className="font-semibold text-slate-800 text-xs">
             Drop CSV / Excel file
           </p>
           <p className="text-[10px] text-slate-500 mt-0.5">
@@ -181,12 +181,12 @@ export function LeftDataPanel() {
       </div>
 
       {/* 2. Loaded Tables / Datasets Selector */}
-      <div className="p-3 border-b border-slate-800/80">
+      <div className="p-3 border-b border-slate-200">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-400">
+          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
             Loaded Tables ({loadedDatasets.length})
           </span>
-          <span className="text-[10px] text-sky-400 font-mono">In-Memory</span>
+          <span className="text-[10px] text-[#0284C7] font-mono font-semibold">In-Memory</span>
         </div>
         <div className="space-y-1">
           {loadedDatasets.map((ds) => {
@@ -203,14 +203,14 @@ export function LeftDataPanel() {
                     );
                   }
                 }}
-                className={`w-full text-left p-2 rounded-lg flex items-center justify-between transition-colors group cursor-pointer ${
+                className={`w-full text-left p-2 rounded-md flex items-center justify-between transition-colors group cursor-pointer ${
                   isSelected
-                    ? "bg-slate-900 border border-slate-700 text-slate-100 font-medium"
-                    : "hover:bg-slate-900/50 text-slate-400"
+                    ? "bg-sky-50 border border-sky-200 text-slate-900 font-semibold"
+                    : "hover:bg-slate-50 text-slate-600 border border-transparent"
                 }`}
               >
                 <div className="flex items-center gap-2 truncate min-w-0 flex-1">
-                  <TableIcon className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <TableIcon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-[#0284C7]" : "text-slate-400"}`} />
                   <span className="truncate text-xs">{ds.name}</span>
                 </div>
                 
@@ -229,7 +229,7 @@ export function LeftDataPanel() {
                         `Removed '${ds.name}' from loaded tables.`
                       );
                     }}
-                    className="p-1 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 opacity-60 group-hover:opacity-100 transition-all cursor-pointer"
+                    className="p-1 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 opacity-70 group-hover:opacity-100 transition-all cursor-pointer"
                     title={`Delete '${ds.name}'`}
                     aria-label={`Delete ${ds.name}`}
                   >
@@ -243,9 +243,9 @@ export function LeftDataPanel() {
       </div>
 
       {/* 3. Data Profile Card */}
-      <div className="p-3 border-b border-slate-800/80 bg-slate-900/30">
+      <div className="p-3 border-b border-slate-200 bg-slate-50/70">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-400">
+          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
             Data Quality Profile
           </span>
           <Badge variant="success" size="sm">
@@ -253,21 +253,21 @@ export function LeftDataPanel() {
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-          <div className="p-2 rounded bg-slate-900 border border-slate-800/80">
+          <div className="p-2 rounded bg-white border border-slate-200">
             <span className="text-slate-500 block text-[10px]">TOTAL ROWS</span>
-            <span className="text-slate-100 font-semibold">{currentDataset.rowCount.toLocaleString()}</span>
+            <span className="text-slate-900 font-semibold">{currentDataset.rowCount.toLocaleString()}</span>
           </div>
-          <div className="p-2 rounded bg-slate-900 border border-slate-800/80">
+          <div className="p-2 rounded bg-white border border-slate-200">
             <span className="text-slate-500 block text-[10px]">COLUMNS</span>
-            <span className="text-slate-100 font-semibold">{currentDataset.columns.length}</span>
+            <span className="text-slate-900 font-semibold">{currentDataset.columns.length}</span>
           </div>
-          <div className="p-2 rounded bg-slate-900 border border-slate-800/80">
+          <div className="p-2 rounded bg-white border border-slate-200">
             <span className="text-slate-500 block text-[10px]">NULL VALUES</span>
-            <span className="text-emerald-400 font-semibold">0 (0.0%)</span>
+            <span className="text-emerald-700 font-semibold">0 (0.0%)</span>
           </div>
-          <div className="p-2 rounded bg-slate-900 border border-slate-800/80">
+          <div className="p-2 rounded bg-white border border-slate-200">
             <span className="text-slate-500 block text-[10px]">DUPLICATES</span>
-            <span className="text-emerald-400 font-semibold">{currentDataset.duplicatesCount}</span>
+            <span className="text-emerald-700 font-semibold">{currentDataset.duplicatesCount}</span>
           </div>
         </div>
       </div>
@@ -275,20 +275,20 @@ export function LeftDataPanel() {
       {/* 4. Column Schema List with Types */}
       <div className="flex-1 p-3 overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-400">
+          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
             Schema Columns ({currentDataset.columns.length})
           </span>
-          <span className="text-[10px] text-slate-500">DuckDB Types</span>
+          <span className="text-[10px] text-slate-400">DuckDB Types</span>
         </div>
         <div className="space-y-1">
           {currentDataset.columns.map((col) => (
             <div
               key={col.name}
-              className="p-1.5 rounded hover:bg-slate-900/80 flex items-center justify-between group transition-colors"
+              className="p-1.5 rounded hover:bg-slate-50 flex items-center justify-between group transition-colors"
             >
               <div className="flex items-center gap-2 truncate">
                 {getTypeIcon(col.type)}
-                <span className="font-mono text-xs text-slate-300 truncate">
+                <span className="font-mono text-xs text-slate-800 truncate">
                   {col.name}
                 </span>
               </div>
@@ -301,13 +301,13 @@ export function LeftDataPanel() {
       </div>
 
       {/* 5. Bottom Connector Direct Picker Link */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950">
+      <div className="p-3 border-t border-slate-200 bg-slate-50">
         <Button
           variant="secondary"
           size="xs"
           className="w-full justify-between"
-          leftIcon={<Database className="w-3.5 h-3.5 text-sky-400" />}
-          rightIcon={<ChevronRight className="w-3.5 h-3.5 text-slate-500" />}
+          leftIcon={<Database className="w-3.5 h-3.5 text-[#0284C7]" />}
+          rightIcon={<ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
           onClick={() => {
             window.location.href = "/connectors";
           }}

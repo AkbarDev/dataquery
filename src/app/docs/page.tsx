@@ -37,16 +37,16 @@ export default function DocsStubPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 font-sans">
       <PublicNav />
 
       <main className="flex-1 py-16 px-4 sm:px-6 max-w-4xl mx-auto w-full space-y-10">
         <div className="text-center space-y-3">
           <Badge variant="outline" size="md">Developer Reference</Badge>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
             DataQuery Documentation
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
             Comprehensive technical guides, API specs, and function catalogs maintained in the repository.
           </p>
         </div>
@@ -55,18 +55,18 @@ export default function DocsStubPage() {
           {docSections.map((doc, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-colors flex items-center justify-between gap-4"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-colors flex items-center justify-between gap-4"
             >
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-100">{doc.title}</h3>
-                <p className="text-xs text-slate-400">{doc.desc}</p>
-                <code className="text-[10px] font-mono text-sky-400">{doc.path}</code>
+                <h3 className="text-sm font-bold text-slate-900">{doc.title}</h3>
+                <p className="text-xs text-slate-600">{doc.desc}</p>
+                <code className="text-[10px] font-mono text-[#0284C7]">{doc.path}</code>
               </div>
               <a
                 href={`https://github.com/AkbarDev/dataquery/tree/main${doc.path}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-slate-400 hover:text-slate-200 p-2"
+                className="text-slate-600 hover:text-slate-800 p-2"
                 title="View Markdown Source"
               >
                 <ExternalLink className="w-4 h-4" />

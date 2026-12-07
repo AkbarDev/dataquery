@@ -54,8 +54,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen flex flex-col bg-[#0B0F17] text-[#F8FAFC] antialiased selection:bg-sky-500/20 selection:text-sky-300">
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900 antialiased selection:bg-sky-500/20 selection:text-sky-900">
         <Providers>{children}</Providers>
       </body>
     </html>

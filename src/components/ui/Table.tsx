@@ -32,7 +32,7 @@ export function DataTable<T extends Record<string, any>>({
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="h-9 w-full bg-slate-800/40 animate-pulse rounded"
+            className="h-9 w-full bg-slate-200/70 animate-pulse rounded"
           />
         ))}
       </div>
@@ -50,13 +50,13 @@ export function DataTable<T extends Record<string, any>>({
   return (
     <div
       className={cn(
-        "w-full overflow-auto border border-slate-800 rounded-lg",
+        "w-full overflow-auto border border-slate-200 rounded-lg bg-white",
         className
       )}
       style={{ maxHeight }}
     >
-      <table className="w-full text-left text-xs text-slate-300 border-collapse">
-        <thead className="bg-slate-950/90 sticky top-0 z-10 border-b border-slate-800 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+      <table className="w-full text-left text-xs text-slate-700 border-collapse">
+        <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 font-mono text-[11px] uppercase tracking-wider text-slate-500">
           <tr>
             {columns.map((col) => (
               <th
@@ -73,11 +73,11 @@ export function DataTable<T extends Record<string, any>>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800/60 font-mono text-xs">
+        <tbody className="divide-y divide-slate-100 font-mono text-xs">
           {data.map((row, idx) => (
             <tr
               key={idx}
-              className="hover:bg-slate-800/40 transition-colors group"
+              className="hover:bg-sky-50/50 transition-colors group"
             >
               {columns.map((col) => {
                 const cellValue = row[col.key];

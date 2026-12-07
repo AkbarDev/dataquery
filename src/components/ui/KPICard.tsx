@@ -27,36 +27,36 @@ export function KPICard({
   return (
     <div
       className={cn(
-        "p-5 bg-slate-900/90 border border-slate-800 rounded-xl shadow-sm hover:border-slate-700 transition-all duration-150 flex flex-col justify-between",
+        "p-5 bg-white border border-slate-200 border-t-2 border-t-[#0284C7] rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 transition-all duration-150 flex flex-col justify-between",
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-400">{title}</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</span>
         {icon && (
-          <div className="p-2 rounded-lg bg-slate-800/80 text-sky-400">
+          <div className="p-2 rounded-md bg-sky-50 text-[#0284C7] border border-sky-100">
             {icon}
           </div>
         )}
       </div>
 
       <div className="my-2">
-        <div className="text-2xl font-bold tracking-tight text-slate-100">
+        <div className="text-2xl font-bold tracking-tight text-slate-900">
           {value}
         </div>
         {subtitle && (
-          <div className="text-[11px] text-slate-400 mt-0.5">{subtitle}</div>
+          <div className="text-[11px] text-slate-500 mt-0.5">{subtitle}</div>
         )}
       </div>
 
       {change !== undefined && (
-        <div className="flex items-center gap-1.5 pt-2 border-t border-slate-800/60 text-xs">
+        <div className="flex items-center gap-1.5 pt-2.5 border-t border-slate-100 text-xs">
           <span
             className={cn(
               "inline-flex items-center gap-0.5 font-semibold text-xs px-1.5 py-0.5 rounded",
-              isPositive && "bg-emerald-500/10 text-emerald-400",
-              isNegative && "bg-red-500/10 text-red-400",
-              !isPositive && !isNegative && "bg-slate-800 text-slate-300"
+              isPositive && "bg-emerald-50 text-emerald-700",
+              isNegative && "bg-red-50 text-red-700",
+              !isPositive && !isNegative && "bg-slate-100 text-slate-600"
             )}
           >
             {isPositive && <TrendingUp className="w-3 h-3" />}
@@ -64,7 +64,7 @@ export function KPICard({
             {!isPositive && !isNegative && <Minus className="w-3 h-3" />}
             {Math.abs(change)}%
           </span>
-          <span className="text-slate-400 text-[11px] truncate">
+          <span className="text-slate-500 text-[11px] truncate">
             {changePeriod}
           </span>
         </div>

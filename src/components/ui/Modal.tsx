@@ -54,7 +54,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
@@ -63,27 +63,27 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-10 w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in-0 zoom-in-95 duration-150",
+          "relative z-10 w-full bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in-0 zoom-in-95 duration-150",
           maxWidthStyles[maxWidth],
           className
         )}
       >
         {/* Header */}
         {(title || description) && (
-          <div className="px-6 py-4 border-b border-slate-800/80 flex items-start justify-between">
+          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex items-start justify-between">
             <div>
               {title && (
-                <h2 className="text-base font-semibold text-slate-100">
+                <h2 className="text-base font-semibold text-slate-900">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="text-xs text-slate-400 mt-1">{description}</p>
+                <p className="text-xs text-slate-500 mt-1">{description}</p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-200 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+              className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200/70 transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
