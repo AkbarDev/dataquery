@@ -128,7 +128,7 @@ export const api = {
     return CONNECTORS;
   },
 
-  connectConnector: async (connectorId: string, authData: Record<string, any>) => {
+  connectConnector: async (connectorId: string, authData: Record<string, unknown>) => {
     if (!ENABLE_MOCKS) {
       const res = await fetch(`${API_BASE_URL}/connectors/${connectorId}/connect`, {
         method: "POST",
@@ -308,7 +308,7 @@ export const api = {
 
     const resultRows = Object.keys(grouped)
       .map((k) => {
-        const item: Record<string, any> = {
+        const item: Record<string, string | number> = {
           [dimCol]: k,
           total_records: grouped[k].count,
           [`total_${numCol}`]: Math.round(grouped[k].sum * 100) / 100,
@@ -319,7 +319,7 @@ export const api = {
         }
         return item;
       })
-      .sort((a, b) => (b[`total_${numCol}`] || 0) - (a[`total_${numCol}`] || 0));
+      .sort((a, b) => Number(b[`total_${numCol}`] || 0) - Number(a[`total_${numCol}`] || 0));
 
     const outColumns = [
       dimCol,

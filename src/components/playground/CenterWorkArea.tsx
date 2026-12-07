@@ -89,10 +89,43 @@ export function CenterWorkArea() {
   const [functionSearch, setFunctionSearch] = useState("");
   const [functionLevelFilter, setFunctionLevelFilter] = useState<"all" | "basic" | "intermediate" | "advanced">("all");
 
-  // Power BI visual builder state
-  const [powerBiMeasure, setPowerBiMeasure] = useState("Total Revenue = SUM(Sales[revenue])");
-  const [powerBiCategoryCol, setPowerBiCategoryCol] = useState("region");
-  const [powerBiMetricCol, setPowerBiMetricCol] = useState("revenue");
+  // Power BI visual builder state (keyed to dataset so schema switches auto-sync without setState-in-effect)
+  const defaultCatCol =
+    currentDataset.columns.find((c) => c.type !== "number")?.name ||
+    currentDataset.columns[0]?.name ||
+    "category";
+  const defaultNumCol =
+    currentDataset.columns.find((c) => c.type === "number")?.name ||
+    currentDataset.columns[1]?.name ||
+    currentDataset.columns[0]?.name ||
+    "value";
+
+  const [powerBiOverrides, setPowerBiOverrides] = useState<{
+    datasetId: string;
+    measure?: string;
+    categoryCol?: string;
+    metricCol?: string;
+  }>({ datasetId: currentDataset.id });
+
+  const powerBiCategoryCol =
+    powerBiOverrides.datasetId === currentDataset.id && powerBiOverrides.categoryCol
+      ? powerBiOverrides.categoryCol
+      : defaultCatCol;
+  const powerBiMetricCol =
+    powerBiOverrides.datasetId === currentDataset.id && powerBiOverrides.metricCol
+      ? powerBiOverrides.metricCol
+      : defaultNumCol;
+  const powerBiMeasure =
+    powerBiOverrides.datasetId === currentDataset.id && powerBiOverrides.measure !== undefined
+      ? powerBiOverrides.measure
+      : `Total ${defaultNumCol} = SUM(${currentDataset.name}[${defaultNumCol}])`;
+
+  const setPowerBiMeasure = (measure: string) =>
+    setPowerBiOverrides((prev) => ({ ...prev, datasetId: currentDataset.id, measure }));
+  const setPowerBiCategoryCol = (categoryCol: string) =>
+    setPowerBiOverrides((prev) => ({ ...prev, datasetId: currentDataset.id, categoryCol }));
+  const setPowerBiMetricCol = (metricCol: string) =>
+    setPowerBiOverrides((prev) => ({ ...prev, datasetId: currentDataset.id, metricCol }));
 
   // Resizable Split Dragging Logic
   const splitContainerRef = useRef<HTMLDivElement>(null);
@@ -262,23 +295,6 @@ export function CenterWorkArea() {
       aiInsight: `Switched to ${newLang.toUpperCase()} playground. Output results reset for table '${currentDataset.name}'.`,
     });
   };
-
-  // Auto-sync Power BI visual axes to match current dataset schema
-  useEffect(() => {
-    if (!currentDataset || !currentDataset.columns) return;
-    const catCol =
-      currentDataset.columns.find((c) => c.type !== "number")?.name ||
-      currentDataset.columns[0]?.name ||
-      "category";
-    const numCol =
-      currentDataset.columns.find((c) => c.type === "number")?.name ||
-      currentDataset.columns[1]?.name ||
-      currentDataset.columns[0]?.name ||
-      "value";
-    setPowerBiCategoryCol(catCol);
-    setPowerBiMetricCol(numCol);
-    setPowerBiMeasure(`Total ${numCol} = SUM(${currentDataset.name}[${numCol}])`);
-  }, [currentDataset]);
 
   // 3. Sync tab from URL query param if present
   useEffect(() => {

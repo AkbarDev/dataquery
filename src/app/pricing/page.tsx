@@ -81,7 +81,7 @@ export default function PricingPage() {
             </div>
             <h3 className="text-base font-bold text-slate-900">Zero Server Costs</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Queries execute directly on your local CPU and GPU via DuckDB-WASM and Pyodide. Because we don't pay massive cloud computing bills, we never have to charge you.
+              Queries execute directly on your local CPU and GPU via DuckDB-WASM and Pyodide. Because we don&apos;t pay massive cloud computing bills, we never have to charge you.
             </p>
           </div>
 

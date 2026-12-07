@@ -222,7 +222,7 @@ export default function DashboardsPage() {
                         <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
                         <RechartsTooltip contentStyle={{ backgroundColor: "#0f172a", borderColor: "#1e293b", borderRadius: "8px", fontSize: "12px" }} />
                         <Bar dataKey={widget.yKey || "revenue"} fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                        {widget.data[0]?.profit && (
+                        {Boolean(widget.data[0]?.profit) && (
                           <Bar dataKey="profit" fill="#818cf8" radius={[4, 4, 0, 0]} />
                         )}
                       </BarChart>

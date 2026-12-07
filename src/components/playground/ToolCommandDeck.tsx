@@ -42,29 +42,32 @@ export function ToolCommandDeck({ onRunSimulation, isExecuting }: ToolCommandDec
     currentDataset,
   } = useAppStore();
 
-  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const toolParam = params.get("tool");
+      if (toolParam) {
+        const found = getToolById(toolParam);
+        if (found) return found.id;
+      }
+    }
+    return null;
+  });
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState<boolean>(false);
   const [switcherSearch, setSwitcherSearch] = useState<string>("");
   const [activeCommandIndex, setActiveCommandIndex] = useState<number>(0);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
-  // 1. Read 'tool' query param on mount
+  // 1. Sync active playground tab with 'tool' query param on mount
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const toolParam = params.get("tool");
-      if (toolParam) {
-        const found = getToolById(toolParam);
-        if (found) {
-          setSelectedToolId(found.id);
-          setIsOpen(true);
-          // Set appropriate tab
-          setActiveLanguage(found.playgroundTab);
-        }
+    if (selectedToolId) {
+      const found = getToolById(selectedToolId);
+      if (found) {
+        setActiveLanguage(found.playgroundTab);
       }
     }
-  }, [setActiveLanguage]);
+  }, [selectedToolId, setActiveLanguage]);
 
   // Active Tool Object
   const currentTool: EssentialTool | undefined = useMemo(() => {
