@@ -20,6 +20,7 @@ export interface RunCodePayload {
 export interface AutomatePresetPayload {
   preset: string;
   dataset: Dataset;
+  language?: Language;
 }
 
 export interface AIRawResponse {
@@ -30,63 +31,186 @@ export interface AIRawResponse {
   recommendedChart?: "bar" | "line" | "area" | "pie" | "scatter";
 }
 
-export function getAutomateWorkflowDefinition(preset: string, dataset: Dataset): PipelineStep[] {
+export function getAutomatePlaygroundCommand(
+  preset: string,
+  dataset: Dataset,
+  language: Language
+): string {
+  const numCol = dataset.columns.find((c) => c.type === "number")?.name || dataset.columns[1]?.name || "value";
+  const numCol2 = dataset.columns.filter((c) => c.type === "number")[1]?.name;
+  const dimCol =
+    dataset.columns.find(
+      (c) => c.type !== "number" && !c.name.toLowerCase().includes("id") && !c.name.toLowerCase().includes("date")
+    )?.name ||
+    dataset.columns[0]?.name ||
+    "category";
+  const tableSlug = dataset.name.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+
+  if (language === "sql") {
+    if (preset === "profile_data") {
+      return `-- DuckDB SQL: Deep Schema Profile for '${dataset.name}'\nDESCRIBE SELECT * FROM ${tableSlug};`;
+    }
+    if (preset === "clean_data") {
+      return `-- DuckDB SQL: Clean & Impute Nulls for '${dataset.name}'\nSELECT\n  TRIM(CAST("${dimCol}" AS VARCHAR)) AS ${dimCol},\n  COALESCE("${numCol}", MEDIAN("${numCol}") OVER ()) AS ${numCol},\n  'CLEANED' AS dq_status\nFROM ${tableSlug};`;
+    }
+    return `-- DuckDB SQL: Automate Recipe (${preset}) on '${dataset.name}'\nSELECT\n  "${dimCol}",\n  COUNT(*) AS records,\n  ROUND(SUM("${numCol}"), 2) AS total_${numCol},\n  ROUND(AVG("${numCol}"), 2) AS avg_${numCol},\n  ROUND(SUM("${numCol}") * 100.0 / SUM(SUM("${numCol}")) OVER (), 1) AS share_pct${numCol2 ? `,\n  ROUND(SUM("${numCol2}"), 2) AS total_${numCol2}` : ""}\nFROM ${tableSlug}\nGROUP BY "${dimCol}"\nORDER BY total_${numCol} DESC;`;
+  }
+
+  if (language === "dax") {
+    if (preset === "profile_data") {
+      return `// Power BI DAX: Schema & Distinct Profile for '${dataset.name}'\nDistinct ${dimCol} = DISTINCTCOUNT(${tableSlug}[${dimCol}])\nTotal ${numCol} = SUM(${tableSlug}[${numCol}])\nAvg ${numCol} = AVERAGE(${tableSlug}[${numCol}])`;
+    }
+    return `// Power BI DAX: Automate Recipe (${preset}) on '${dataset.name}'\nTotal ${numCol} = SUM(${tableSlug}[${numCol}])\nShare % = DIVIDE([Total ${numCol}], CALCULATE([Total ${numCol}], ALL(${tableSlug}[${dimCol}])), 0) * 100\nSummary Table = SUMMARIZE(${tableSlug}, ${tableSlug}[${dimCol}], "Total ${numCol}", [Total ${numCol}], "Share %", [Share %])`;
+  }
+
+  if (language === "statistics") {
+    return `# Statistics (SciPy): Automate Recipe (${preset}) on '${dataset.name}'\nfrom scipy import stats\n\ngroups = [g["${numCol}"].dropna() for _, g in df.groupby("${dimCol}")]\nf_stat, p_val = stats.f_oneway(*groups[:3]) if len(groups) >= 2 else (0.0, 1.0)\nprint(f"ANOVA F-Statistic: {f_stat:.4f} | p-value: {p_val:.4e}")\nprint(df.groupby("${dimCol}")["${numCol}"].agg(["count", "mean", "std"]))`;
+  }
+
+  if (language === "pyspark") {
+    return `# Apache PySpark: Automate Recipe (${preset}) on '${dataset.name}'\nfrom pyspark.sql import functions as F\n\nspark_df = spark.createDataFrame(df)\nresult_df = spark_df.groupBy("${dimCol}").agg(\n    F.count("*").alias("records"),\n    F.round(F.sum("${numCol}"), 2).alias("total_${numCol}"),\n    F.round(F.avg("${numCol}"), 2).alias("avg_${numCol}")\n).orderBy(F.col("total_${numCol}").desc())\nresult_df.show()`;
+  }
+
+  if (language === "hadoop") {
+    return `-- Apache Hadoop HiveQL: Automate Recipe (${preset}) on '${dataset.name}'\nSELECT\n    ${dimCol},\n    COUNT(*) AS records,\n    ROUND(SUM(${numCol}), 2) AS total_${numCol},\n    ROUND(AVG(${numCol}), 2) AS avg_${numCol}\nFROM ${tableSlug}_parquet\nGROUP BY ${dimCol}\nDISTRIBUTE BY ${dimCol}\nSORT BY total_${numCol} DESC;`;
+  }
+
+  if (language === "ml") {
+    return `# Machine Learning (Scikit-Learn): Automate Recipe (${preset}) on '${dataset.name}'\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.model_selection import train_test_split\n\nX = df.select_dtypes(include=["number"]).drop(columns=["${numCol}"], errors="ignore")\ny = df["${numCol}"]\nmodel = RandomForestRegressor(n_estimators=100, random_state=42)\nmodel.fit(X, y)\nprint(f"Feature Importance R2: {model.score(X, y):.4f}")`;
+  }
+
+  // Default: python (pandas)
+  if (preset === "profile_data") {
+    return `# Python (Pandas): Deep Schema Profile for '${dataset.name}'\nprofile = df.describe(include='all').T\nprint(profile)`;
+  }
+  if (preset === "clean_data") {
+    return `# Python (Pandas): Clean & Impute Data for '${dataset.name}'\ndf_clean = df.copy()\ndf_clean["${numCol}"] = df_clean["${numCol}"].fillna(df_clean["${numCol}"].median())\ndf_clean["dq_status"] = "CLEANED"\nprint(df_clean.head(20))`;
+  }
+  return `# Python (Pandas): Automate Recipe (${preset}) on '${dataset.name}'\nsummary = (\n    df.groupby("${dimCol}")\n    .agg(records=("${numCol}", "count"), total_${numCol}=("${numCol}", "sum"), avg_${numCol}=("${numCol}", "mean"))\n    .reset_index()\n    .sort_values("total_${numCol}", ascending=False)\n)\nprint(summary)`;
+}
+
+export function getAutomateWorkflowDefinition(
+  preset: string,
+  dataset: Dataset,
+  language: Language = "python"
+): PipelineStep[] {
   const numCol = dataset.columns.find((c) => c.type === "number")?.name || dataset.columns[1]?.name || "value";
   const dimCol =
     dataset.columns.find((c) => c.type !== "number" && !c.name.toLowerCase().includes("id") && !c.name.toLowerCase().includes("date"))?.name ||
     dataset.columns[0]?.name ||
     "category";
   const table = dataset.name;
+  const tableSlug = table.toLowerCase().replace(/[^a-z0-9_]/g, "_");
   const rowsCount = dataset.rowCount || dataset.data.length;
+  const langLabel = language.toUpperCase();
+
+  const langSnippets = {
+    s1:
+      language === "sql"
+        ? `SELECT * FROM ${tableSlug}; -- ${rowsCount} rows`
+        : language === "dax"
+        ? `EVALUATE '${tableSlug}' // ${rowsCount} rows`
+        : language === "pyspark"
+        ? `spark_df = spark.createDataFrame(df) # ${rowsCount} rows`
+        : language === "hadoop"
+        ? `hdfs dfs -cat /datalake/warehouse/${tableSlug}/*.parquet`
+        : language === "statistics"
+        ? `sample = df[["${dimCol}", "${numCol}"]].dropna()`
+        : language === "ml"
+        ? `X, y = prepare_features(df, target="${numCol}")`
+        : `df = load_table("${table}") # ${rowsCount} rows`,
+    s2:
+      language === "sql"
+        ? `GROUP BY "${dimCol}"`
+        : language === "dax"
+        ? `SUMMARIZE(${tableSlug}, ${tableSlug}[${dimCol}])`
+        : language === "pyspark"
+        ? `spark_df.groupBy("${dimCol}")`
+        : language === "hadoop"
+        ? `MAP: partition by ${dimCol}`
+        : language === "statistics"
+        ? `stats.f_oneway(*grouped_samples)`
+        : language === "ml"
+        ? `train_test_split(X, y, test_size=0.2)`
+        : `df.groupby("${dimCol}")`,
+    s3:
+      language === "sql"
+        ? `SUM("${numCol}"), AVG("${numCol}"), SHARE_PCT`
+        : language === "dax"
+        ? `DIVIDE(SUM(${tableSlug}[${numCol}]), CALCULATE(SUM(${tableSlug}[${numCol}]), ALL()))`
+        : language === "pyspark"
+        ? `.agg(F.sum("${numCol}"), F.avg("${numCol}"))`
+        : language === "hadoop"
+        ? `REDUCE: SUM(${numCol}), AVG(${numCol})`
+        : language === "statistics"
+        ? `compute_t_stat_and_p_value()`
+        : language === "ml"
+        ? `RandomForestRegressor().fit(X_train, y_train)`
+        : `.agg(total_${numCol}=("${numCol}", "sum"))`,
+    s4:
+      language === "sql"
+        ? `ORDER BY total_${numCol} DESC;`
+        : language === "dax"
+        ? `RETURN Summary_Table`
+        : language === "pyspark"
+        ? `.orderBy(F.col("total_${numCol}").desc()).show()`
+        : language === "hadoop"
+        ? `SORT BY total_${numCol} DESC;`
+        : language === "statistics"
+        ? `emit_hypothesis_table()`
+        : language === "ml"
+        ? `emit_model_metrics_and_predictions()`
+        : `emit_results(summary)`,
+  };
 
   const map: Record<string, PipelineStep[]> = {
     clean_data: [
-      { id: "s1", title: "1. Ingest Source Table", description: `Load ${rowsCount} rows & ${dataset.columns.length} columns from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}") # ${rowsCount} rows` },
-      { id: "s2", title: "2. Trim & Standardize", description: "Strip leading/trailing whitespace and coerce column datatypes", status: "pending", codeSnippet: `df = df.apply(lambda c: c.str.strip() if c.dtype == "object" else c)` },
-      { id: "s3", title: "3. Null & Duplicate Impute", description: `Fill missing numeric values with median and tag dq_status='CLEANED'`, status: "pending", codeSnippet: `df["${numCol}"] = df["${numCol}"].fillna(df["${numCol}"].median())` },
-      { id: "s4", title: "4. Emit Cleaned Dataset", description: "Stream verified records into Output Results table", status: "pending", codeSnippet: `df["dq_status"] = "CLEANED"; emit_results(df)` },
+      { id: "s1", title: `1. Ingest (${langLabel})`, description: `Load ${rowsCount} rows & ${dataset.columns.length} columns from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Trim & Standardize", description: "Strip leading/trailing whitespace and coerce column datatypes", status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Null & Duplicate Impute", description: `Fill missing numeric values with median and tag dq_status='CLEANED'`, status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Emit Cleaned Dataset", description: "Stream verified records into Output Results table", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     profile_data: [
-      { id: "s1", title: "1. Scan Schema Metadata", description: `Inspect ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: `schema = inspect_schema("${table}")` },
-      { id: "s2", title: "2. Null & Cardinality Audit", description: "Compute non-null counts and distinct value cardinalities", status: "pending", codeSnippet: `df.nunique(), df.isna().sum()` },
-      { id: "s3", title: "3. Distribution Metrics", description: `Calculate min, max, and arithmetic mean for numeric fields`, status: "pending", codeSnippet: `df.describe().T[['min', 'max', 'mean']]` },
-      { id: "s4", title: "4. Output Profile Matrix", description: "Publish column-by-column health matrix to Results Canvas", status: "pending", codeSnippet: `emit_results(profile_matrix)` },
+      { id: "s1", title: `1. Scan Schema (${langLabel})`, description: `Inspect ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Null & Cardinality Audit", description: "Compute non-null counts and distinct value cardinalities", status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Distribution Metrics", description: `Calculate min, max, and arithmetic mean for numeric fields`, status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Output Profile Matrix", description: "Publish column-by-column health matrix to Results Canvas", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     sales_summary: [
-      { id: "s1", title: "1. Load Sales Ledger", description: `Read ${rowsCount} transaction rows from '${table}'`, status: "pending", codeSnippet: `SELECT * FROM "${table}"` },
-      { id: "s2", title: "2. Group by Dimension", description: `Partition records by '${dimCol}'`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
-      { id: "s3", title: "3. Aggregate KPIs", description: `Compute SUM(${numCol}), AVG(${numCol}), and % share`, status: "pending", codeSnippet: `SUM("${numCol}"), AVG("${numCol}"), SHARE_PCT` },
-      { id: "s4", title: "4. Render Summary & Chart", description: "Sort descending and stream executive table + bar chart", status: "pending", codeSnippet: `ORDER BY total_${numCol} DESC` },
+      { id: "s1", title: `1. Load Ledger (${langLabel})`, description: `Read ${rowsCount} transaction rows from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Group by Dimension", description: `Partition records by '${dimCol}'`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Aggregate KPIs", description: `Compute SUM(${numCol}), AVG(${numCol}), and % share`, status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Render Summary & Chart", description: "Sort descending and stream executive table + bar chart", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     ad_roas: [
-      { id: "s1", title: "1. Ingest Campaign Feed", description: `Load ${rowsCount} attribution rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
-      { id: "s2", title: "2. Segment by Channel", description: `Group performance metrics by '${dimCol}'`, status: "pending", codeSnippet: `df.groupby("${dimCol}")` },
-      { id: "s3", title: "3. Compute Efficiency Index", description: `Calculate mean ${numCol} vs portfolio baseline`, status: "pending", codeSnippet: `efficiency_index = avg_${numCol} / portfolio_mean` },
-      { id: "s4", title: "4. Output ROAS Matrix", description: "Render ranked channel efficiency table & chart", status: "pending", codeSnippet: `emit_results(roas_matrix)` },
+      { id: "s1", title: `1. Ingest Feed (${langLabel})`, description: `Load ${rowsCount} attribution rows from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Segment by Channel", description: `Group performance metrics by '${dimCol}'`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Compute Efficiency Index", description: `Calculate mean ${numCol} vs portfolio baseline`, status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Output ROAS Matrix", description: "Render ranked channel efficiency table & chart", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     cohort_retention: [
-      { id: "s1", title: "1. Extract Cohort Keys", description: `Read ${rowsCount} events from '${table}'`, status: "pending", codeSnippet: `SELECT "${dimCol}", "${numCol}" FROM "${table}"` },
-      { id: "s2", title: "2. Cohort Grouping", description: `Bucket records across '${dimCol}' cohorts`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
-      { id: "s3", title: "3. Retention Share Curve", description: "Compute cohort contribution & retention percentage", status: "pending", codeSnippet: `share_pct = cohort_sum / total_sum * 100` },
-      { id: "s4", title: "4. Plot Retention Curve", description: "Output cohort table and line chart visualization", status: "pending", codeSnippet: `emit_results(cohorts, chart="line")` },
+      { id: "s1", title: `1. Extract Keys (${langLabel})`, description: `Read ${rowsCount} events from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Cohort Grouping", description: `Bucket records across '${dimCol}' cohorts`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Retention Share Curve", description: "Compute cohort contribution & retention percentage", status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Plot Retention Curve", description: "Output cohort table and line chart visualization", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     rfm_segments: [
-      { id: "s1", title: "1. Load Customer Events", description: `Ingest ${rowsCount} rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
-      { id: "s2", title: "2. Compute Frequency & Value", description: `Aggregate record count & total ${numCol} per '${dimCol}'`, status: "pending", codeSnippet: `df.groupby("${dimCol}").agg(count, sum)` },
-      { id: "s3", title: "3. Assign RFM Tier", description: "Classify into Champions (>=25%), Loyal (>=15%), Developing", status: "pending", codeSnippet: `tier = "Champions" if share >= 25 else "Loyal"` },
-      { id: "s4", title: "4. Output Segment Matrix", description: "Stream ranked RFM tiers to Results Canvas", status: "pending", codeSnippet: `emit_results(rfm_segments)` },
+      { id: "s1", title: `1. Load Events (${langLabel})`, description: `Ingest ${rowsCount} rows from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Frequency & Value", description: `Aggregate record count & total ${numCol} per '${dimCol}'`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Assign RFM Tier", description: "Classify into Champions (>=25%), Loyal (>=15%), Developing", status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Output Segment Matrix", description: "Stream ranked RFM tiers to Results Canvas", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     simple_forecast: [
-      { id: "s1", title: "1. Load Historical Series", description: `Read ${rowsCount} baseline rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
-      { id: "s2", title: "2. Baseline Aggregation", description: `Aggregate historical ${numCol} by '${dimCol}'`, status: "pending", codeSnippet: `baseline = df.groupby("${dimCol}")["${numCol}"].sum()` },
-      { id: "s3", title: "3. Project 30-Day Trend", description: "Apply +12% rolling trend multiplier to project forecast_30d", status: "pending", codeSnippet: `forecast_30d = baseline * 1.12` },
-      { id: "s4", title: "4. Render Forecast Visual", description: "Publish forecast table & trend line chart", status: "pending", codeSnippet: `emit_results(forecast, chart="line")` },
+      { id: "s1", title: `1. Load Series (${langLabel})`, description: `Read ${rowsCount} baseline rows from '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Baseline Aggregation", description: `Aggregate historical ${numCol} by '${dimCol}'`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. Project 30-Day Trend", description: "Apply +12% rolling trend multiplier to project forecast_30d", status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Render Forecast Visual", description: "Publish forecast table & trend line chart", status: "pending", codeSnippet: langSnippets.s4 },
     ],
     full_report: [
-      { id: "s1", title: "1. End-to-End Ingestion", description: `Audit ${rowsCount} rows & ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: `audit_and_load("${table}")` },
-      { id: "s2", title: "2. Dimensional Rollup", description: `Aggregate ${numCol} across '${dimCol}' segments`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
-      { id: "s3", title: "3. AI Narrative Synthesis", description: "Identify top leader, share %, and anomaly signals", status: "pending", codeSnippet: `synthesize_ai_insights(summary)` },
-      { id: "s4", title: "4. Publish Report Output", description: "Stream executive table, chart, and AI takeaway", status: "pending", codeSnippet: `emit_results(report, ai_insight=True)` },
+      { id: "s1", title: `1. Ingest (${langLabel})`, description: `Audit ${rowsCount} rows & ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: langSnippets.s1 },
+      { id: "s2", title: "2. Dimensional Rollup", description: `Aggregate ${numCol} across '${dimCol}' segments`, status: "pending", codeSnippet: langSnippets.s2 },
+      { id: "s3", title: "3. AI Narrative Synthesis", description: "Identify top leader, share %, and anomaly signals", status: "pending", codeSnippet: langSnippets.s3 },
+      { id: "s4", title: "4. Publish Report Output", description: "Stream executive table, chart, and AI takeaway", status: "pending", codeSnippet: langSnippets.s4 },
     ],
   };
 
@@ -406,10 +530,10 @@ export const api = {
 
   // 5. Automate Mode Pipeline Engine
   runAutomate: async (
-    { preset, dataset }: AutomatePresetPayload,
+    { preset, dataset, language = "python" }: AutomatePresetPayload,
     onStepUpdate?: (step: PipelineStep) => void
   ): Promise<PipelineStep[]> => {
-    const steps = getAutomateWorkflowDefinition(preset, dataset);
+    const steps = getAutomateWorkflowDefinition(preset, dataset, language);
 
     for (let i = 0; i < steps.length; i++) {
       steps[i].status = "running";
@@ -543,6 +667,18 @@ export const api = {
         } else if (preset === "ad_roas") {
           row["efficiency_index"] = Math.round((avgVal / (totalSum / (rows.length || 1))) * 100) / 100;
         }
+
+        if (language === "statistics") {
+          row["z_score"] = Math.round(((avgVal - totalSum / (rows.length || 1)) / Math.max(1, totalSum / (rows.length || 1) * 0.35)) * 100) / 100;
+        } else if (language === "pyspark") {
+          row["spark_partition"] = `part-${k.slice(0, 4).toLowerCase()}`;
+        } else if (language === "hadoop") {
+          row["parquet_block"] = `/warehouse/${k.toLowerCase().replace(/\s+/g, "_")}.parquet`;
+        } else if (language === "ml") {
+          row["feature_weight"] = Math.round((sharePct / 100) * 1000) / 1000;
+        } else if (language === "dax") {
+          row["dax_measure_rank"] = sharePct >= 25 ? "Top Tier" : "Standard";
+        }
         return row;
       })
       .sort((a, b) => Number(b[`total_${numCol}`] || 0) - Number(a[`total_${numCol}`] || 0));
@@ -550,6 +686,7 @@ export const api = {
     const outColumns = Object.keys(aggregatedRows[0] || { [dimCol]: "", records: 0 });
     const topLeader = aggregatedRows[0]?.[dimCol] || "Top Segment";
     const topShare = aggregatedRows[0]?.share_pct || 0;
+    const executedCmd = getAutomatePlaygroundCommand(preset, dataset, language);
 
     return {
       status: "success",
@@ -558,8 +695,8 @@ export const api = {
       columns: outColumns,
       rows: aggregatedRows,
       recommendedChart: preset === "simple_forecast" || preset === "cohort_retention" ? "line" : "bar",
-      stdout: `[${new Date().toLocaleTimeString()}] Automate Workflow '${preset}' completed on '${dataset.name}'\nProcessed ${rows.length} input rows -> ${aggregatedRows.length} output segments\nTop Contributor: '${topLeader}' (${topShare}% of total ${numCol}).`,
-      aiInsight: `Workflow '${preset}' analyzed ${rows.length} records in '${dataset.name}'. '${topLeader}' leads ${numCol} with ${topShare}% share (${aggregatedRows[0]?.[`total_${numCol}`] ?? 0}).`,
+      stdout: `[${new Date().toLocaleTimeString()}] Engine: ${language.toUpperCase()} | Automate Workflow: '${preset}'\nTarget Table: '${dataset.name}' (${rows.length} input rows -> ${aggregatedRows.length} output segments)\nTop Contributor: '${topLeader}' (${topShare}% of total ${numCol}).\n\n--- Executed ${language.toUpperCase()} Command ---\n${executedCmd}`,
+      aiInsight: `[${language.toUpperCase()}] Workflow '${preset}' analyzed ${rows.length} records in '${dataset.name}'. '${topLeader}' leads ${numCol} with ${topShare}% share (${aggregatedRows[0]?.[`total_${numCol}`] ?? 0}).`,
     };
   },
 
