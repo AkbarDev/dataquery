@@ -27,6 +27,7 @@ export interface AppState {
   setCurrentDataset: (dataset: Dataset) => void;
   addDataset: (dataset: Dataset) => void;
   removeDataset: (datasetId: string) => void;
+  ingestLiveFeeds: (datasets: Dataset[], focusDatasetId?: string) => void;
 
   // Playground Workspace
   activeLanguage: Language;
@@ -440,6 +441,42 @@ export const useAppStore = create<AppState>()(
               executionTimeMs: 12.0,
               recommendedChart: "bar",
               aiInsight: `Active table: '${nextCurrent.name}'. Ready for queries across all playgrounds.`,
+            },
+          };
+        });
+      },
+      ingestLiveFeeds: (datasets, focusDatasetId) => {
+        if (!datasets || datasets.length === 0) return;
+        set((state) => {
+          const incomingIds = new Set(datasets.map((d) => d.id));
+          const preserved = state.loadedDatasets.filter((d) => !incomingIds.has(d.id));
+          const merged = [...datasets, ...preserved];
+          const target =
+            (focusDatasetId ? datasets.find((d) => d.id === focusDatasetId) : undefined) ||
+            datasets[0];
+          const codes = generatePlaygroundCodes(target);
+
+          return {
+            loadedDatasets: merged,
+            currentDataset: target,
+            activeLanguage: "sql",
+            saveStatus: "Saved",
+            pythonCode: codes.pythonCode,
+            sqlCode: codes.sqlCode,
+            daxCode: codes.daxCode,
+            statisticsCode: codes.statisticsCode,
+            pysparkCode: codes.pysparkCode,
+            hadoopCode: codes.hadoopCode,
+            mlCode: codes.mlCode,
+            lastResult: {
+              status: "idle",
+              language: "sql",
+              columns: target.columns.map((c) => c.name),
+              rows: target.data.slice(0, 50),
+              stdout: `[${new Date().toLocaleTimeString()}] Ingested ${datasets.length} live API tables into DuckDB database 'dataquery_live'.\nActive Table: '${target.name}' (${target.rowCount} rows).`,
+              executionTimeMs: 14.5,
+              recommendedChart: "bar",
+              aiInsight: `Loaded ${datasets.length} live DuckDB tables into your workspace. Active table '${target.name}' is ready for SQL, Python, DAX, Statistics & ML.`,
             },
           };
         });

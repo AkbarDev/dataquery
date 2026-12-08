@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { CareerMatrixSection } from "@/components/home/CareerMatrixSection";
+import { LiveFeedsCommandCenter } from "@/components/home/LiveFeedsCommandCenter";
 import {
   Sparkles,
   ArrowRight,
@@ -194,6 +195,9 @@ ORDER BY total_rev DESC;`}
           </div>
         </div>
       </section>
+
+      {/* 3b. Live Multi-API DuckDB Command Center */}
+      <LiveFeedsCommandCenter />
 
       {/* 4. Three Playground Cards: Python, SQL, Power BI-style */}
       <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full">
