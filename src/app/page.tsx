@@ -7,7 +7,6 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
-import { CareerMatrixSection } from "@/components/home/CareerMatrixSection";
 import { LiveFeedsCommandCenter } from "@/components/home/LiveFeedsCommandCenter";
 import {
   Sparkles,
@@ -93,7 +92,7 @@ export default function HomePage() {
             Bring a file or an app feed, transform it in Python, DuckDB SQL, or DAX, press <strong>Automate</strong>, and get live visual dashboards plus an AI-written executive report.
           </p>
 
-          {/* Two Primary CTAs */}
+          {/* Primary CTA */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/app/playground">
               <Button
@@ -103,11 +102,6 @@ export default function HomePage() {
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
                 Try with sample data (No signup)
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button variant="secondary" size="lg">
-                Create free account
               </Button>
             </Link>
           </div>
@@ -357,10 +351,7 @@ ORDER BY total_rev DESC;`}
         </div>
       </section>
 
-      {/* 7. Data Domain Career Matrix & Tech Arsenal */}
-      <CareerMatrixSection />
-
-      {/* 8. Use-Case Tabs (Ecommerce, Marketing, Students, Finance) */}
+      {/* 7. Use-Case Tabs (Ecommerce, Marketing, Students, Finance) */}
       <section className="py-16 border-t border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center space-y-2.5 mb-8">

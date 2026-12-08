@@ -240,7 +240,14 @@ export const DATA_CAREER_ROLES: CareerRole[] = [
 export function CareerMatrixSection() {
   const [activeRoleId, setActiveRoleId] = useState<string>("data_analytics");
   const [selectedTechFilter, setSelectedTechFilter] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"detail" | "grid" | "tools">("detail");
+  const [viewMode, setViewMode] = useState<"detail" | "grid" | "tools">(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const v = params.get("view");
+      if (v === "tools" || v === "grid" || v === "detail") return v;
+    }
+    return "detail";
+  });
   const [toolEcosystemFilter, setToolEcosystemFilter] = useState<string>("all");
   const [toolSearchQuery, setToolSearchQuery] = useState<string>("");
 

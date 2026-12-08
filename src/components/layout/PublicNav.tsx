@@ -27,25 +27,37 @@ export function PublicNav() {
         </Link>
 
         {/* Center Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-7 text-xs font-medium text-slate-600">
+        <nav className="hidden lg:flex items-center space-x-5 text-xs font-medium text-slate-600">
           <Link
             href="/app/playground"
             className="hover:text-[#0284C7] transition-colors flex items-center gap-1.5 text-slate-900 font-semibold"
           >
             <Play className="w-3.5 h-3.5 text-[#0284C7]" />
-            <span>Playground</span>
+            <span>Data Studio</span>
+          </Link>
+          <Link
+            href="/ecosystem"
+            className="hover:text-[#0284C7] transition-colors"
+          >
+            Career Matrix
+          </Link>
+          <Link
+            href="/ecosystem?view=tools"
+            className="hover:text-[#0284C7] transition-colors"
+          >
+            Essential Tools (55)
           </Link>
           <Link
             href="/connectors"
             className="hover:text-[#0284C7] transition-colors"
           >
-            Connectors
+            Data Sources
           </Link>
           <Link
             href="/library"
             className="hover:text-[#0284C7] transition-colors"
           >
-            Function Library
+            Formula Library
           </Link>
           <Link
             href="/pricing"
@@ -61,29 +73,16 @@ export function PublicNav() {
           </Link>
         </nav>
 
-        {/* Right Action CTAs */}
-        <div className="hidden md:flex items-center space-x-2.5">
+        {/* Right Action CTA */}
+        <div className="hidden lg:flex items-center space-x-2.5">
           <Link href="/app/playground">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-500" />}
-            >
-              Try with sample data
-            </Button>
-          </Link>
-          <Link href="/login">
-            <Button variant="ghost" size="sm">
-              Log in
-            </Button>
-          </Link>
-          <Link href="/signup">
             <Button
               variant="glow"
               size="sm"
+              leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-300" />}
               rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
             >
-              Start free
+              Try with sample data
             </Button>
           </Link>
         </div>
@@ -91,7 +90,7 @@ export function PublicNav() {
         {/* Mobile Hamburger */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-slate-600 hover:text-slate-900"
+          className="lg:hidden p-2 text-slate-600 hover:text-slate-900"
           aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -100,44 +99,60 @@ export function PublicNav() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 bg-white p-4 space-y-3">
+        <div className="lg:hidden border-b border-slate-200 bg-white p-4 space-y-2.5">
           <Link
             href="/app/playground"
-            className="block text-sm py-2 text-[#0284C7] font-semibold"
+            className="block text-sm py-1.5 text-[#0284C7] font-semibold"
             onClick={() => setMobileMenuOpen(false)}
           >
-            Launch Playground
+            Data Studio (Playground)
+          </Link>
+          <Link
+            href="/ecosystem"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Career Matrix
+          </Link>
+          <Link
+            href="/ecosystem?view=tools"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Essential Tools (55)
           </Link>
           <Link
             href="/connectors"
-            className="block text-sm py-2 text-slate-600 hover:text-slate-900"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
             onClick={() => setMobileMenuOpen(false)}
           >
-            Connectors
+            Data Sources
           </Link>
           <Link
             href="/library"
-            className="block text-sm py-2 text-slate-600 hover:text-slate-900"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
             onClick={() => setMobileMenuOpen(false)}
           >
-            Function Library
+            Formula Library
           </Link>
           <Link
             href="/pricing"
-            className="block text-sm py-2 text-slate-600 hover:text-slate-900"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
             onClick={() => setMobileMenuOpen(false)}
           >
             Open Source
           </Link>
+          <Link
+            href="/security"
+            className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Security
+          </Link>
           <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">
             <Link href="/app/playground" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="outline" size="sm" className="w-full">
-                Try with sample data
-              </Button>
-            </Link>
-            <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
               <Button variant="glow" size="sm" className="w-full">
-                Start free
+                Try with sample data
               </Button>
             </Link>
           </div>
