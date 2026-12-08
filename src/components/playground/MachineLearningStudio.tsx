@@ -23,6 +23,9 @@ import {
   Activity,
   ArrowRight,
   TrendingUp,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 export interface MachineLearningStudioProps {
@@ -62,6 +65,7 @@ export function MachineLearningStudio({
   // Filter state for algorithms: all vs suitable_only vs incompatible_only
   const [filterMode, setFilterMode] = useState<"all" | "suitable" | "incompatible">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [showCheatSheet, setShowCheatSheet] = useState<boolean>(true);
 
   // Hyperparameter states
   const [testSplit, setTestSplit] = useState(20);
@@ -268,6 +272,15 @@ ${activeAlgoObj.sampleSnippet}
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="xs"
+            leftIcon={<BookOpen className="w-3.5 h-3.5 text-sky-400" />}
+            rightIcon={showCheatSheet ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            onClick={() => setShowCheatSheet(!showCheatSheet)}
+          >
+            ML Cheat Sheet (DQ1)
+          </Button>
           <Button variant="outline" size="xs" onClick={handleAppendPythonMlScript}>
             + Append Scikit-Learn Script
           </Button>
@@ -326,6 +339,183 @@ ${activeAlgoObj.sampleSnippet}
             </div>
           </div>
         </div>
+
+        {/* 1b. ML Algorithms Cheat Sheet (Part 1 of 2 from DQ1.png) */}
+        {showCheatSheet && (
+          <div className="p-4 rounded-xl bg-slate-900/80 border border-sky-500/30 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold text-slate-100 uppercase tracking-wider">
+                    ML Algorithms Cheat Sheet
+                  </span>
+                  <Badge variant="info" size="sm">Part 1 of 2 · DQ1</Badge>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Understand. Compare. Choose the best algorithm for <strong className="text-sky-300">{dataset.name}</strong>!
+                </p>
+              </div>
+
+              {/* 4 Types of Machine Learning */}
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  ● Supervised Learning
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                  ● Unsupervised Learning
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  ● Semi-supervised Learning
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  ● Reinforcement Learning
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+              {/* Column 1: How to Choose the Right Algorithm? (5 Steps) */}
+              <div className="p-3 rounded-lg bg-slate-950/90 border border-slate-800 space-y-2">
+                <div className="text-[11px] font-bold text-sky-300 uppercase tracking-wider font-mono">
+                  How to Choose the Right Algorithm?
+                </div>
+                <ol className="space-y-1.5 text-[11px] text-slate-300">
+                  <li><b className="text-slate-100">1. Define the Problem:</b> Classification, Regression, Clustering, or something else?</li>
+                  <li><b className="text-slate-100">2. Understand the Data:</b> Size, feature types, missing values, outliers, distribution.</li>
+                  <li><b className="text-slate-100">3. Start Simple:</b> Begin with simple models, then move to complex ones if needed.</li>
+                  <li><b className="text-slate-100">4. Evaluate &amp; Compare:</b> Use cross-validation and metrics to compare models.</li>
+                  <li><b className="text-slate-100">5. Tune &amp; Improve:</b> Hyperparameter tuning, feature engineering, and iteration.</li>
+                </ol>
+                <div className="pt-1.5 border-t border-slate-800 text-[10px] font-mono text-amber-300">
+                  ★ Right Algorithm + Right Data + Right Validation = ML Success!
+                </div>
+              </div>
+
+              {/* Column 2: Quick Algorithm Map (Interactive Linked to Dataset) */}
+              <div className="p-3 rounded-lg bg-slate-950/90 border border-slate-800 space-y-2">
+                <div className="text-[11px] font-bold text-purple-300 uppercase tracking-wider font-mono">
+                  Quick Algorithm Map (Click to Select)
+                </div>
+                <div className="space-y-2 text-[11px]">
+                  <div>
+                    <span className="text-[10px] font-mono text-emerald-400 uppercase font-semibold block mb-1">Classification</span>
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { id: "logistic_regression", label: "Logistic Regression" },
+                          { id: "svm", label: "SVM" },
+                          { id: "decision_tree", label: "Decision Tree" },
+                          { id: "random_forest", label: "Random Forest" },
+                          { id: "knn", label: "KNN" },
+                          { id: "naive_bayes", label: "Naive Bayes" },
+                        ] as { id: MLAlgorithmId; label: string }[]
+                      ).map((item) => {
+                        const match = algorithmsWithSuitability.find((a) => a.id === item.id);
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => match && handleSelectAlgorithm(match)}
+                            className={`px-2 py-0.5 rounded text-[10px] font-mono border cursor-pointer transition-colors ${
+                              selectedAlgorithm === item.id
+                                ? "bg-purple-500/20 text-purple-200 border-purple-400"
+                                : match?.isSuitable
+                                ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-sky-400"
+                                : "bg-slate-950 text-slate-500 border-slate-800 opacity-60"
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono text-sky-400 uppercase font-semibold block mb-1">Regression</span>
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { id: "linear_regression", label: "Linear Regression" },
+                          { id: "decision_tree", label: "Decision Tree" },
+                          { id: "random_forest", label: "Random Forest" },
+                        ] as { id: MLAlgorithmId; label: string }[]
+                      ).map((item, idx) => {
+                        const match = algorithmsWithSuitability.find((a) => a.id === item.id);
+                        return (
+                          <button
+                            key={`${item.id}-${idx}`}
+                            type="button"
+                            onClick={() => match && handleSelectAlgorithm(match)}
+                            className={`px-2 py-0.5 rounded text-[10px] font-mono border cursor-pointer transition-colors ${
+                              match?.isSuitable
+                                ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-sky-400"
+                                : "bg-slate-950 text-slate-500 border-slate-800 opacity-60"
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono text-amber-400 uppercase font-semibold block mb-1">Clustering &amp; Dimensionality</span>
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { id: "kmeans", label: "K-Means" },
+                          { id: "hierarchical_clustering", label: "Hierarchical" },
+                          { id: "dbscan", label: "DBSCAN" },
+                          { id: "pca", label: "PCA" },
+                        ] as { id: MLAlgorithmId; label: string }[]
+                      ).map((item) => {
+                        const match = algorithmsWithSuitability.find((a) => a.id === item.id);
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => match && handleSelectAlgorithm(match)}
+                            className={`px-2 py-0.5 rounded text-[10px] font-mono border cursor-pointer transition-colors ${
+                              match?.isSuitable
+                                ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-sky-400"
+                                : "bg-slate-950 text-slate-500 border-slate-800 opacity-60"
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-sky-400 font-semibold">Reinforcement Learning:</span> Q-Learning, K-Means with RL
+                  </div>
+                </div>
+              </div>
+
+              {/* Column 3: Top 3 YouTube Channels to Learn ML */}
+              <div className="p-3 rounded-lg bg-slate-950/90 border border-slate-800 space-y-2">
+                <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider font-mono">
+                  Top 3 YouTube Channels to Learn ML
+                </div>
+                <div className="space-y-2 text-[11px] text-slate-300">
+                  <div className="p-2 rounded bg-slate-900/70 border border-slate-800">
+                    <div className="font-bold text-slate-100">1. freeCodeCamp.org</div>
+                    <div className="text-[10px] text-slate-400">Full courses on ML, DL &amp; Data Science · Hands-on projects · Great for beginners to advanced.</div>
+                  </div>
+                  <div className="p-2 rounded bg-slate-900/70 border border-slate-800">
+                    <div className="font-bold text-slate-100">2. Krish Naik</div>
+                    <div className="text-[10px] text-slate-400">In-depth ML &amp; DL tutorials · Math, intuition &amp; coding · Perfect for conceptual clarity.</div>
+                  </div>
+                  <div className="p-2 rounded bg-slate-900/70 border border-slate-800">
+                    <div className="font-bold text-slate-100">3. StatQuest with Josh Starmer</div>
+                    <div className="text-[10px] text-slate-400">Simple explanations of ML concepts · Visual, intuitive &amp; easy to understand.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 2. Target Variable & Feature Selection Bar */}
         <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3">
@@ -513,9 +703,34 @@ ${activeAlgoObj.sampleSnippet}
                   {/* EXACT SIMPLIFIED EXPLANATION TEXT FROM IMAGE */}
                   <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80 text-[11px] text-slate-300 font-medium leading-relaxed mb-2">
                     <span className="text-purple-400 font-bold mr-1">“</span>
-                    {algo.simpleExplanation}
+                    {algo.detailedMeaning || algo.simpleExplanation}
                     <span className="text-purple-400 font-bold ml-1">”</span>
                   </div>
+
+                  {/* Use Cases, Pros & Cons from DQ1 Cheat Sheet */}
+                  {(algo.useCases || algo.pros || algo.cons) && (
+                    <div className="space-y-1.5 mb-2 text-[10px]">
+                      {algo.useCases && (
+                        <div className="flex flex-wrap gap-1">
+                          {algo.useCases.map((uc) => (
+                            <span key={uc} className="px-1.5 py-0.5 rounded bg-slate-800/80 text-sky-300 border border-slate-700/60">
+                              ✓ {uc}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {algo.pros && (
+                        <div className="text-emerald-400/90 truncate">
+                          <b>Pros:</b> {algo.pros.join(", ")}
+                        </div>
+                      )}
+                      {algo.cons && (
+                        <div className="text-rose-400/90 truncate">
+                          <b>Cons:</b> {algo.cons.join(", ")}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Suitability Diagnostic / Reason */}
                   <div
@@ -547,6 +762,30 @@ ${activeAlgoObj.sampleSnippet}
               </div>
             );
           })}
+        </div>
+
+        {/* 4b. How Selected Algorithm Works With Active Dataset */}
+        <div className="p-4 rounded-xl bg-slate-900/70 border border-purple-500/30 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Info className="w-4 h-4 text-purple-400" />
+              <span className="text-xs font-bold text-slate-100">
+                How {activeAlgoObj.name} Works With &quot;{dataset.name}&quot;
+              </span>
+              {activeAlgoObj.learningType && (
+                <Badge variant="info" size="sm">{activeAlgoObj.learningType}</Badge>
+              )}
+            </div>
+            <span className="text-[11px] font-mono text-slate-400">
+              Target: <b className="text-purple-300">{targetCol}</b> · Features: <b className="text-sky-300">{selectedFeatures.join(", ") || "None"}</b>
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            {activeAlgoObj.detailedMeaning || activeAlgoObj.simpleExplanation}{" "}
+            On your active dataset (<code className="text-sky-300">{dataset.rowCount} rows</code>), it uses{" "}
+            <code className="text-sky-300">{selectedFeatures.length}</code> predictor feature(s) to model{" "}
+            <code className="text-purple-300">{targetCol}</code> ({targetProfile?.natureLabel}).
+          </p>
         </div>
 
         {/* 5. Hyperparameter Controls & Model Tuning */}

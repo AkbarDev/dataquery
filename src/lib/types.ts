@@ -40,6 +40,11 @@ export interface MLAlgorithmInfo {
   id: MLAlgorithmId;
   name: string;
   simpleExplanation: string; // The exact text from the infographic
+  learningType?: "Supervised Learning" | "Unsupervised Learning" | "Semi-supervised Learning" | "Reinforcement Learning";
+  detailedMeaning?: string;
+  useCases?: string[];
+  pros?: string[];
+  cons?: string[];
   task: MLTask;
   categoryLabel: string;
   badgeVariant: "python" | "sql" | "dax" | "statistics" | "pyspark" | "hadoop" | "ml" | "pro" | "info" | "warning" | "success" | "danger";
