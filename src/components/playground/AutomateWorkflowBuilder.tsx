@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Dataset, ExecutionResult, PipelineStep } from "@/lib/types";
+import { Dataset, ExecutionResult, Language, PipelineStep } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { toast } from "@/components/ui/Toast";
 import {
   Database,
   SlidersHorizontal,
@@ -16,28 +17,46 @@ import {
   Workflow,
   Terminal,
   Sparkles,
+  Copy,
+  Code2,
 } from "lucide-react";
 
 interface AutomateWorkflowBuilderProps {
   presetId: string;
   presetName: string;
+  activeLanguage: Language;
+  playgroundCommand: string;
   dataset: Dataset;
   steps: PipelineStep[];
   isExecuting: boolean;
   lastResult: ExecutionResult;
   onRunWorkflow: () => void;
+  onSyncToEditor?: () => void;
 }
 
 export function AutomateWorkflowBuilder({
   presetId,
   presetName,
+  activeLanguage,
+  playgroundCommand,
   dataset,
   steps,
   isExecuting,
   lastResult,
   onRunWorkflow,
+  onSyncToEditor,
 }: AutomateWorkflowBuilderProps) {
   const [selectedNodeIdx, setSelectedNodeIdx] = useState<number>(0);
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const handleCopyCommand = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(playgroundCommand);
+      setCopiedCmd(true);
+      toast.info("Copied Command", `Copied ${activeLanguage.toUpperCase()} command to clipboard.`);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    }
+  };
 
   const stageIcons = [
     <Database key="ingest" className="w-4 h-4 text-[#0284C7]" />,
@@ -64,7 +83,7 @@ export function AutomateWorkflowBuilder({
                 Visual Workflow Builder: {presetName}
               </h4>
               <Badge variant="info" size="sm">
-                {steps.length} Stages
+                {activeLanguage.toUpperCase()} · {steps.length} Stages
               </Badge>
             </div>
             <p className="text-[11px] text-slate-500 font-mono">
@@ -189,13 +208,57 @@ export function AutomateWorkflowBuilder({
           </div>
         )}
 
-        {/* 4. Generated Output Summary Strip */}
+        {/* 4. Playground Command Beneath the Workflow (Synced to Active Language Tab) */}
+        <div className="mt-3 p-3 rounded-lg bg-white border border-slate-200 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <Code2 className="w-3.5 h-3.5 text-[#0284C7]" />
+              <span>Playground Command ({activeLanguage.toUpperCase()})</span>
+              <span className="text-[10px] font-mono text-slate-500 font-normal">
+                Synced with {activeLanguage.toUpperCase()} functions
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleCopyCommand}
+                leftIcon={
+                  copiedCmd ? (
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-slate-500" />
+                  )
+                }
+              >
+                {copiedCmd ? "Copied" : "Copy"}
+              </Button>
+              {onSyncToEditor && (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={onSyncToEditor}
+                  leftIcon={<Terminal className="w-3 h-3 text-[#0284C7]" />}
+                >
+                  Open in {activeLanguage.toUpperCase()} Editor
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <pre className="p-2.5 rounded-md bg-slate-900 text-sky-300 font-mono text-[11px] overflow-x-auto leading-relaxed whitespace-pre-wrap">
+            {playgroundCommand}
+          </pre>
+        </div>
+
+        {/* 5. Generated Output Summary Strip */}
         {allCompleted && lastResult.status === "success" && (
           <div className="mt-3 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 text-emerald-800">
               <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                <strong>Output Generated ({presetId}):</strong> {lastResult.rows.length} rows × {lastResult.columns.length} columns rendered in the Output Results Canvas below.
+                <strong>Output Generated ({activeLanguage.toUpperCase()} · {presetId}):</strong> {lastResult.rows.length} rows × {lastResult.columns.length} columns rendered in the Output Results Canvas below.
               </span>
             </div>
             <span className="text-[11px] font-mono text-emerald-700 font-semibold">
@@ -207,3 +270,4 @@ export function AutomateWorkflowBuilder({
     </div>
   );
 }
+

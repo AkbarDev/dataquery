@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { SEEDED_FUNCTIONS } from "@/lib/sampleData";
 import { FunctionItem, Language, PipelineStep } from "@/lib/types";
-import { api, getAutomateWorkflowDefinition } from "@/lib/api";
+import { api, getAutomateWorkflowDefinition, getAutomatePlaygroundCommand } from "@/lib/api";
 import { toast } from "@/components/ui/Toast";
 import { checkPlanPermission } from "@/lib/plans";
 import { Tabs } from "@/components/ui/Tabs";
@@ -239,14 +239,28 @@ export function CenterWorkArea() {
     }
   };
 
+  const syncCommandToActiveEditor = (cmd: string, lang: Language) => {
+    if (lang === "python") setPythonCode(cmd);
+    else if (lang === "sql") setSqlCode(cmd);
+    else if (lang === "dax") setDaxCode(cmd);
+    else if (lang === "statistics") setStatisticsCode(cmd);
+    else if (lang === "pyspark") setPysparkCode(cmd);
+    else if (lang === "hadoop") setHadoopCode(cmd);
+    else if (lang === "ml") setMlCode(cmd);
+  };
+
   // 2. Automate Pipeline Handler (Ctrl+Shift+Enter)
   const handleRunAutomate = async (overridePreset?: string) => {
     const presetToRun = typeof overridePreset === "string" ? overridePreset : selectedAutomatePreset;
     setIsExecuting(true);
     setSaveStatus("Saving...");
 
-    // Pre-populate workflow nodes so visual builder animates live stage-by-stage
-    const initialSteps = getAutomateWorkflowDefinition(presetToRun, currentDataset);
+    // Sync the generated command to the active playground language editor
+    const generatedCommand = getAutomatePlaygroundCommand(presetToRun, currentDataset, activeLanguage);
+    syncCommandToActiveEditor(generatedCommand, activeLanguage);
+
+    // Pre-populate workflow nodes so visual builder animates live stage-by-stage in active language
+    const initialSteps = getAutomateWorkflowDefinition(presetToRun, currentDataset, activeLanguage);
     setAutomateSteps(initialSteps);
 
     // Immediately clear previous results
@@ -255,14 +269,14 @@ export function CenterWorkArea() {
       language: activeLanguage,
       columns: [],
       rows: [],
-      stdout: `[${new Date().toLocaleTimeString()}] Running automated pipeline recipe "${presetToRun}" on table '${currentDataset.name}'...\nClearing previous results.`,
+      stdout: `[${new Date().toLocaleTimeString()}] Running ${activeLanguage.toUpperCase()} Automate workflow "${presetToRun}" on table '${currentDataset.name}'...\nClearing previous results.`,
       executionTimeMs: 0,
-      aiInsight: `Executing automated pipeline recipe across ${currentDataset.name}...`,
+      aiInsight: `Executing ${activeLanguage.toUpperCase()} automated workflow across ${currentDataset.name}...`,
     });
 
     try {
       const steps = await api.runAutomate(
-        { preset: presetToRun, dataset: currentDataset },
+        { preset: presetToRun, dataset: currentDataset, language: activeLanguage },
         (step) => {
           updateAutomateStep(step.id, step);
         }
@@ -275,12 +289,12 @@ export function CenterWorkArea() {
         language: activeLanguage,
       });
       setLastResult(result);
-      addStepHistory(`Automate: ${presetToRun}`, "Automated 4-step workflow", activeLanguage);
+      addStepHistory(`Automate (${activeLanguage.toUpperCase()}): ${presetToRun}`, generatedCommand.slice(0, 45) + "...", activeLanguage);
       setSaveStatus("Saved");
       if (isResultsCollapsed) {
         setIsResultsCollapsed(false);
       }
-      toast.success("Automate Workflow Succeeded", `Completed 4 stages in "${presetToRun}" — ${result.rows.length} output rows ready.`);
+      toast.success("Automate Workflow Succeeded", `Executed ${activeLanguage.toUpperCase()} workflow "${presetToRun}" — ${result.rows.length} output rows ready.`);
     } catch {
       toast.error("Automate Pipeline Failed", "Error executing automated stages.");
     } finally {
@@ -288,9 +302,10 @@ export function CenterWorkArea() {
     }
   };
 
-  // Switch tabs with auto-clearing and syncing output canvas
+  // Switch tabs with auto-clearing and syncing output canvas + Automate workflow
   const handleTabChange = (newLang: Language) => {
     setActiveLanguage(newLang);
+    setAutomateSteps(getAutomateWorkflowDefinition(selectedAutomatePreset, currentDataset, newLang));
     setLastResult({
       status: "idle",
       language: newLang,
@@ -738,7 +753,7 @@ export function CenterWorkArea() {
                         leftIcon={<Bot className="w-3.5 h-3.5 text-purple-600" />}
                         onClick={() => {
                           setSelectedAutomatePreset("sales_summary");
-                          setAutomateSteps(getAutomateWorkflowDefinition("sales_summary", currentDataset));
+                          setAutomateSteps(getAutomateWorkflowDefinition("sales_summary", currentDataset, activeLanguage));
                           toast.info("AI Suggestion Applied", "Recommended 'Executive Sales Summary' based on detected revenue columns.");
                         }}
                       >
@@ -755,7 +770,7 @@ export function CenterWorkArea() {
                             key={preset.id}
                             onClick={() => {
                               setSelectedAutomatePreset(preset.id);
-                              setAutomateSteps(getAutomateWorkflowDefinition(preset.id, currentDataset));
+                              setAutomateSteps(getAutomateWorkflowDefinition(preset.id, currentDataset, activeLanguage));
                             }}
                             className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                               isSelected
@@ -786,15 +801,34 @@ export function CenterWorkArea() {
                         automatePresets.find((p) => p.id === selectedAutomatePreset)?.name ||
                         "Automated Workflow"
                       }
+                      activeLanguage={activeLanguage}
+                      playgroundCommand={getAutomatePlaygroundCommand(
+                        selectedAutomatePreset,
+                        currentDataset,
+                        activeLanguage
+                      )}
                       dataset={currentDataset}
                       steps={
                         automateSteps.length > 0
                           ? automateSteps
-                          : getAutomateWorkflowDefinition(selectedAutomatePreset, currentDataset)
+                          : getAutomateWorkflowDefinition(selectedAutomatePreset, currentDataset, activeLanguage)
                       }
                       isExecuting={isExecuting}
                       lastResult={lastResult}
                       onRunWorkflow={() => handleRunAutomate(selectedAutomatePreset)}
+                      onSyncToEditor={() => {
+                        const cmd = getAutomatePlaygroundCommand(
+                          selectedAutomatePreset,
+                          currentDataset,
+                          activeLanguage
+                        );
+                        syncCommandToActiveEditor(cmd, activeLanguage);
+                        setPlaygroundMode("manual");
+                        toast.success(
+                          "Synced to Editor",
+                          `Loaded ${activeLanguage.toUpperCase()} command into the Manual playground editor.`
+                        );
+                      }}
                     />
                   </div>
                 )}
