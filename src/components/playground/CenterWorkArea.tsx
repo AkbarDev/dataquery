@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { SEEDED_FUNCTIONS } from "@/lib/sampleData";
 import { FunctionItem, Language, PipelineStep } from "@/lib/types";
-import { api } from "@/lib/api";
+import { api, getAutomateWorkflowDefinition } from "@/lib/api";
 import { toast } from "@/components/ui/Toast";
 import { checkPlanPermission } from "@/lib/plans";
 import { Tabs } from "@/components/ui/Tabs";
@@ -18,6 +18,7 @@ import { HadoopStudio } from "./HadoopStudio";
 import { MachineLearningStudio } from "./MachineLearningStudio";
 import { ToolCommandDeck } from "./ToolCommandDeck";
 import { OutputResultsCanvas } from "./OutputResultsCanvas";
+import { AutomateWorkflowBuilder } from "./AutomateWorkflowBuilder";
 import {
   Play,
   Sparkles,
@@ -239,9 +240,14 @@ export function CenterWorkArea() {
   };
 
   // 2. Automate Pipeline Handler (Ctrl+Shift+Enter)
-  const handleRunAutomate = async () => {
+  const handleRunAutomate = async (overridePreset?: string) => {
+    const presetToRun = typeof overridePreset === "string" ? overridePreset : selectedAutomatePreset;
     setIsExecuting(true);
     setSaveStatus("Saving...");
+
+    // Pre-populate workflow nodes so visual builder animates live stage-by-stage
+    const initialSteps = getAutomateWorkflowDefinition(presetToRun, currentDataset);
+    setAutomateSteps(initialSteps);
 
     // Immediately clear previous results
     setLastResult({
@@ -249,33 +255,33 @@ export function CenterWorkArea() {
       language: activeLanguage,
       columns: [],
       rows: [],
-      stdout: `[${new Date().toLocaleTimeString()}] Running automated pipeline recipe "${selectedAutomatePreset}" on table '${currentDataset.name}'...\nClearing previous results.`,
+      stdout: `[${new Date().toLocaleTimeString()}] Running automated pipeline recipe "${presetToRun}" on table '${currentDataset.name}'...\nClearing previous results.`,
       executionTimeMs: 0,
       aiInsight: `Executing automated pipeline recipe across ${currentDataset.name}...`,
     });
 
     try {
       const steps = await api.runAutomate(
-        { preset: selectedAutomatePreset, dataset: currentDataset },
+        { preset: presetToRun, dataset: currentDataset },
         (step) => {
           updateAutomateStep(step.id, step);
         }
       );
 
       setAutomateSteps(steps);
-      const result = await api.runCode({
-        language: activeLanguage,
-        code: `# Automate Recipe: ${selectedAutomatePreset}\n# Executed 4 pipeline stages`,
+      const result = await api.runAutomateOutput({
+        preset: presetToRun,
         dataset: currentDataset,
+        language: activeLanguage,
       });
       setLastResult(result);
-      addStepHistory(`Automate: ${selectedAutomatePreset}`, "Automated 4-step pipeline", activeLanguage);
+      addStepHistory(`Automate: ${presetToRun}`, "Automated 4-step workflow", activeLanguage);
       setSaveStatus("Saved");
       if (isResultsCollapsed) {
         setIsResultsCollapsed(false);
       }
-      toast.success("Automate Pipeline Succeeded", `Completed 4 steps in recipe "${selectedAutomatePreset}".`);
-    } catch (err) {
+      toast.success("Automate Workflow Succeeded", `Completed 4 stages in "${presetToRun}" — ${result.rows.length} output rows ready.`);
+    } catch {
       toast.error("Automate Pipeline Failed", "Error executing automated stages.");
     } finally {
       setIsExecuting(false);
@@ -732,6 +738,7 @@ export function CenterWorkArea() {
                         leftIcon={<Bot className="w-3.5 h-3.5 text-purple-600" />}
                         onClick={() => {
                           setSelectedAutomatePreset("sales_summary");
+                          setAutomateSteps(getAutomateWorkflowDefinition("sales_summary", currentDataset));
                           toast.info("AI Suggestion Applied", "Recommended 'Executive Sales Summary' based on detected revenue columns.");
                         }}
                       >
@@ -746,7 +753,10 @@ export function CenterWorkArea() {
                         return (
                           <button
                             key={preset.id}
-                            onClick={() => setSelectedAutomatePreset(preset.id)}
+                            onClick={() => {
+                              setSelectedAutomatePreset(preset.id);
+                              setAutomateSteps(getAutomateWorkflowDefinition(preset.id, currentDataset));
+                            }}
                             className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                               isSelected
                                 ? "bg-sky-50 border-[#0284C7] text-slate-900 shadow-xs"
@@ -769,46 +779,23 @@ export function CenterWorkArea() {
                       })}
                     </div>
 
-                    {/* Pipeline Stage Tracker */}
-                    {automateSteps.length > 0 && (
-                      <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                        <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider font-mono">
-                          Execution Stages Progress
-                        </span>
-                        <div className="space-y-1.5">
-                          {automateSteps.map((step, idx) => (
-                            <div
-                              key={step.id}
-                              className="p-2 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between"
-                            >
-                              <div className="flex items-center gap-2">
-                                <div
-                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                                    step.status === "completed"
-                                      ? "bg-emerald-600 text-white"
-                                      : step.status === "running"
-                                      ? "bg-[#0284C7] text-white animate-pulse"
-                                      : "bg-slate-200 text-slate-600"
-                                  }`}
-                                >
-                                  {idx + 1}
-                                </div>
-                                <div>
-                                  <div className="text-xs font-medium text-slate-800">
-                                    {step.title}
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="text-[10px] font-mono text-slate-500">
-                                {step.status === "completed" && `${step.durationMs || 24}ms`}
-                                {step.status === "running" && "Running..."}
-                                {step.status === "pending" && "Queued"}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    {/* Visual Workflow Builder Representation */}
+                    <AutomateWorkflowBuilder
+                      presetId={selectedAutomatePreset}
+                      presetName={
+                        automatePresets.find((p) => p.id === selectedAutomatePreset)?.name ||
+                        "Automated Workflow"
+                      }
+                      dataset={currentDataset}
+                      steps={
+                        automateSteps.length > 0
+                          ? automateSteps
+                          : getAutomateWorkflowDefinition(selectedAutomatePreset, currentDataset)
+                      }
+                      isExecuting={isExecuting}
+                      lastResult={lastResult}
+                      onRunWorkflow={() => handleRunAutomate(selectedAutomatePreset)}
+                    />
                   </div>
                 )}
               </div>
@@ -831,7 +818,7 @@ export function CenterWorkArea() {
                       variant="glow"
                       size="xs"
                       isLoading={isExecuting}
-                      onClick={handleRunAutomate}
+                      onClick={() => handleRunAutomate()}
                       leftIcon={<Sparkles className="w-3.5 h-3.5" />}
                     >
                       Automate Recipe <span className="text-[10px] opacity-75 ml-1 font-mono">(Ctrl+Shift+Enter)</span>

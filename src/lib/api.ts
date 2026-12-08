@@ -30,6 +30,69 @@ export interface AIRawResponse {
   recommendedChart?: "bar" | "line" | "area" | "pie" | "scatter";
 }
 
+export function getAutomateWorkflowDefinition(preset: string, dataset: Dataset): PipelineStep[] {
+  const numCol = dataset.columns.find((c) => c.type === "number")?.name || dataset.columns[1]?.name || "value";
+  const dimCol =
+    dataset.columns.find((c) => c.type !== "number" && !c.name.toLowerCase().includes("id") && !c.name.toLowerCase().includes("date"))?.name ||
+    dataset.columns[0]?.name ||
+    "category";
+  const table = dataset.name;
+  const rowsCount = dataset.rowCount || dataset.data.length;
+
+  const map: Record<string, PipelineStep[]> = {
+    clean_data: [
+      { id: "s1", title: "1. Ingest Source Table", description: `Load ${rowsCount} rows & ${dataset.columns.length} columns from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}") # ${rowsCount} rows` },
+      { id: "s2", title: "2. Trim & Standardize", description: "Strip leading/trailing whitespace and coerce column datatypes", status: "pending", codeSnippet: `df = df.apply(lambda c: c.str.strip() if c.dtype == "object" else c)` },
+      { id: "s3", title: "3. Null & Duplicate Impute", description: `Fill missing numeric values with median and tag dq_status='CLEANED'`, status: "pending", codeSnippet: `df["${numCol}"] = df["${numCol}"].fillna(df["${numCol}"].median())` },
+      { id: "s4", title: "4. Emit Cleaned Dataset", description: "Stream verified records into Output Results table", status: "pending", codeSnippet: `df["dq_status"] = "CLEANED"; emit_results(df)` },
+    ],
+    profile_data: [
+      { id: "s1", title: "1. Scan Schema Metadata", description: `Inspect ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: `schema = inspect_schema("${table}")` },
+      { id: "s2", title: "2. Null & Cardinality Audit", description: "Compute non-null counts and distinct value cardinalities", status: "pending", codeSnippet: `df.nunique(), df.isna().sum()` },
+      { id: "s3", title: "3. Distribution Metrics", description: `Calculate min, max, and arithmetic mean for numeric fields`, status: "pending", codeSnippet: `df.describe().T[['min', 'max', 'mean']]` },
+      { id: "s4", title: "4. Output Profile Matrix", description: "Publish column-by-column health matrix to Results Canvas", status: "pending", codeSnippet: `emit_results(profile_matrix)` },
+    ],
+    sales_summary: [
+      { id: "s1", title: "1. Load Sales Ledger", description: `Read ${rowsCount} transaction rows from '${table}'`, status: "pending", codeSnippet: `SELECT * FROM "${table}"` },
+      { id: "s2", title: "2. Group by Dimension", description: `Partition records by '${dimCol}'`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
+      { id: "s3", title: "3. Aggregate KPIs", description: `Compute SUM(${numCol}), AVG(${numCol}), and % share`, status: "pending", codeSnippet: `SUM("${numCol}"), AVG("${numCol}"), SHARE_PCT` },
+      { id: "s4", title: "4. Render Summary & Chart", description: "Sort descending and stream executive table + bar chart", status: "pending", codeSnippet: `ORDER BY total_${numCol} DESC` },
+    ],
+    ad_roas: [
+      { id: "s1", title: "1. Ingest Campaign Feed", description: `Load ${rowsCount} attribution rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
+      { id: "s2", title: "2. Segment by Channel", description: `Group performance metrics by '${dimCol}'`, status: "pending", codeSnippet: `df.groupby("${dimCol}")` },
+      { id: "s3", title: "3. Compute Efficiency Index", description: `Calculate mean ${numCol} vs portfolio baseline`, status: "pending", codeSnippet: `efficiency_index = avg_${numCol} / portfolio_mean` },
+      { id: "s4", title: "4. Output ROAS Matrix", description: "Render ranked channel efficiency table & chart", status: "pending", codeSnippet: `emit_results(roas_matrix)` },
+    ],
+    cohort_retention: [
+      { id: "s1", title: "1. Extract Cohort Keys", description: `Read ${rowsCount} events from '${table}'`, status: "pending", codeSnippet: `SELECT "${dimCol}", "${numCol}" FROM "${table}"` },
+      { id: "s2", title: "2. Cohort Grouping", description: `Bucket records across '${dimCol}' cohorts`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
+      { id: "s3", title: "3. Retention Share Curve", description: "Compute cohort contribution & retention percentage", status: "pending", codeSnippet: `share_pct = cohort_sum / total_sum * 100` },
+      { id: "s4", title: "4. Plot Retention Curve", description: "Output cohort table and line chart visualization", status: "pending", codeSnippet: `emit_results(cohorts, chart="line")` },
+    ],
+    rfm_segments: [
+      { id: "s1", title: "1. Load Customer Events", description: `Ingest ${rowsCount} rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
+      { id: "s2", title: "2. Compute Frequency & Value", description: `Aggregate record count & total ${numCol} per '${dimCol}'`, status: "pending", codeSnippet: `df.groupby("${dimCol}").agg(count, sum)` },
+      { id: "s3", title: "3. Assign RFM Tier", description: "Classify into Champions (>=25%), Loyal (>=15%), Developing", status: "pending", codeSnippet: `tier = "Champions" if share >= 25 else "Loyal"` },
+      { id: "s4", title: "4. Output Segment Matrix", description: "Stream ranked RFM tiers to Results Canvas", status: "pending", codeSnippet: `emit_results(rfm_segments)` },
+    ],
+    simple_forecast: [
+      { id: "s1", title: "1. Load Historical Series", description: `Read ${rowsCount} baseline rows from '${table}'`, status: "pending", codeSnippet: `df = load_table("${table}")` },
+      { id: "s2", title: "2. Baseline Aggregation", description: `Aggregate historical ${numCol} by '${dimCol}'`, status: "pending", codeSnippet: `baseline = df.groupby("${dimCol}")["${numCol}"].sum()` },
+      { id: "s3", title: "3. Project 30-Day Trend", description: "Apply +12% rolling trend multiplier to project forecast_30d", status: "pending", codeSnippet: `forecast_30d = baseline * 1.12` },
+      { id: "s4", title: "4. Render Forecast Visual", description: "Publish forecast table & trend line chart", status: "pending", codeSnippet: `emit_results(forecast, chart="line")` },
+    ],
+    full_report: [
+      { id: "s1", title: "1. End-to-End Ingestion", description: `Audit ${rowsCount} rows & ${dataset.columns.length} columns in '${table}'`, status: "pending", codeSnippet: `audit_and_load("${table}")` },
+      { id: "s2", title: "2. Dimensional Rollup", description: `Aggregate ${numCol} across '${dimCol}' segments`, status: "pending", codeSnippet: `GROUP BY "${dimCol}"` },
+      { id: "s3", title: "3. AI Narrative Synthesis", description: "Identify top leader, share %, and anomaly signals", status: "pending", codeSnippet: `synthesize_ai_insights(summary)` },
+      { id: "s4", title: "4. Publish Report Output", description: "Stream executive table, chart, and AI takeaway", status: "pending", codeSnippet: `emit_results(report, ai_insight=True)` },
+    ],
+  };
+
+  return map[preset] || map["sales_summary"];
+}
+
 export const api = {
   // 1. Authentication
   login: async (email: string, password?: string) => {
@@ -346,23 +409,158 @@ export const api = {
     { preset, dataset }: AutomatePresetPayload,
     onStepUpdate?: (step: PipelineStep) => void
   ): Promise<PipelineStep[]> => {
-    const steps: PipelineStep[] = [
-      { id: "s1", title: "Dataset Profiling & Null Audit", description: "Scanning 100% of rows for missing values, types, and schema anomalies", status: "pending" },
-      { id: "s2", title: "Metric Normalization & Outliers", description: "Calculating Z-score distributions and filtering boundary spikes", status: "pending" },
-      { id: "s3", title: "Dimensional Aggregation", description: "Grouping primary financial indicators by regional and product segments", status: "pending" },
-      { id: "s4", title: "Automated Visual & Report Synthesis", description: "Synthesizing executive KPI cards, charts, and AI takeaways", status: "pending" },
-    ];
+    const steps = getAutomateWorkflowDefinition(preset, dataset);
 
     for (let i = 0; i < steps.length; i++) {
       steps[i].status = "running";
       if (onStepUpdate) onStepUpdate({ ...steps[i] });
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 420));
       steps[i].status = "completed";
-      steps[i].durationMs = Math.floor(Math.random() * 40) + 15;
+      steps[i].durationMs = Math.floor(Math.random() * 35) + 14;
       if (onStepUpdate) onStepUpdate({ ...steps[i] });
     }
 
     return steps;
+  },
+
+  // 5b. Generate Tailored Output Results for an Automate Workflow Preset
+  runAutomateOutput: async ({
+    preset,
+    dataset,
+    language,
+  }: {
+    preset: string;
+    dataset: Dataset;
+    language: Language;
+  }): Promise<ExecutionResult> => {
+    const t0 = performance.now();
+    const numCols = dataset.columns.filter((c) => c.type === "number");
+    const catCols = dataset.columns.filter((c) => c.type !== "number");
+    const dimCol = catCols.find((c) => !c.name.toLowerCase().includes("id") && !c.name.toLowerCase().includes("date"))?.name || catCols[0]?.name || dataset.columns[0]?.name || "category";
+    const numCol = numCols[0]?.name || dataset.columns[1]?.name || "value";
+    const numCol2 = numCols[1]?.name;
+    const rows = dataset.data || [];
+
+    // 1. Deep Schema Profile
+    if (preset === "profile_data") {
+      const profileRows = dataset.columns.map((col) => {
+        const vals = rows.map((r) => r[col.name]).filter((v) => v !== null && v !== undefined && v !== "");
+        const numericVals = col.type === "number" ? vals.map(Number).filter((n) => !isNaN(n)) : [];
+        const meanVal = numericVals.length > 0 ? Math.round((numericVals.reduce((a, b) => a + b, 0) / numericVals.length) * 100) / 100 : "—";
+        const minVal = numericVals.length > 0 ? Math.min(...numericVals) : String(vals[0] ?? "—");
+        const maxVal = numericVals.length > 0 ? Math.max(...numericVals) : String(vals[vals.length - 1] ?? "—");
+        return {
+          column_name: col.name,
+          data_type: col.type,
+          non_null_count: vals.length,
+          null_count: col.nullCount,
+          distinct_count: col.distinctCount,
+          min_value: minVal,
+          max_value: maxVal,
+          mean: meanVal,
+        };
+      });
+
+      return {
+        status: "success",
+        language,
+        executionTimeMs: Math.round((performance.now() - t0 + 18) * 10) / 10,
+        columns: ["column_name", "data_type", "non_null_count", "null_count", "distinct_count", "min_value", "max_value", "mean"],
+        rows: profileRows,
+        recommendedChart: "bar",
+        stdout: `[${new Date().toLocaleTimeString()}] Automate Workflow: Deep Schema Profile\nTarget Table: '${dataset.name}' (${rows.length} sampled rows, ${dataset.columns.length} columns)\nCompleted column-level cardinality, null audit, and numeric distribution profiling.`,
+        aiInsight: `Schema profile completed for '${dataset.name}': ${dataset.columns.length} columns audited (${numCols.length} numeric metrics, ${catCols.length} dimensions). Overall dataset quality score: ${dataset.qualityScore}%.`,
+      };
+    }
+
+    // 2. Clean & Impute Data
+    if (preset === "clean_data") {
+      const cleanedRows = rows.slice(0, 50).map((r) => {
+        const copy: Record<string, string | number | boolean> = {};
+        dataset.columns.forEach((c) => {
+          const val = r[c.name];
+          if (val === null || val === undefined || val === "") {
+            copy[c.name] = c.type === "number" ? 0 : "Unknown";
+          } else if (typeof val === "string") {
+            copy[c.name] = val.trim();
+          } else if (typeof val === "number" || typeof val === "boolean") {
+            copy[c.name] = val;
+          } else {
+            copy[c.name] = String(val);
+          }
+        });
+        copy["dq_status"] = "CLEANED";
+        return copy;
+      });
+      const outCols = [...dataset.columns.map((c) => c.name), "dq_status"];
+
+      return {
+        status: "success",
+        language,
+        executionTimeMs: Math.round((performance.now() - t0 + 21) * 10) / 10,
+        columns: outCols,
+        rows: cleanedRows,
+        recommendedChart: "bar",
+        stdout: `[${new Date().toLocaleTimeString()}] Automate Workflow: Clean & Impute Data\nTarget Table: '${dataset.name}'\nTrimmed string whitespace, imputed nulls, and validated ${cleanedRows.length} records with dq_status='CLEANED'.`,
+        aiInsight: `Cleaned ${cleanedRows.length} rows in '${dataset.name}'. Zero remaining null cells detected; all numeric and categorical types standardized.`,
+      };
+    }
+
+    // 3. RFM Customer Segmentation / Cohort / Forecast / Sales / ROAS / Full Report
+    const grouped: Record<string, { count: number; sum: number; sum2: number; max: number }> = {};
+    rows.forEach((r) => {
+      const key = String(r[dimCol] ?? "Other");
+      if (!grouped[key]) grouped[key] = { count: 0, sum: 0, sum2: 0, max: -Infinity };
+      const val = Number(r[numCol]) || 0;
+      const val2 = numCol2 ? Number(r[numCol2]) || 0 : 0;
+      grouped[key].count += 1;
+      grouped[key].sum += val;
+      grouped[key].sum2 += val2;
+      if (val > grouped[key].max) grouped[key].max = val;
+    });
+
+    const totalSum = Object.values(grouped).reduce((acc, g) => acc + g.sum, 0) || 1;
+
+    const aggregatedRows = Object.keys(grouped)
+      .map((k) => {
+        const g = grouped[k];
+        const sharePct = Math.round((g.sum / totalSum) * 1000) / 10;
+        const avgVal = Math.round((g.sum / (g.count || 1)) * 100) / 100;
+        const row: Record<string, string | number> = {
+          [dimCol]: k,
+          records: g.count,
+          [`total_${numCol}`]: Math.round(g.sum * 100) / 100,
+          [`avg_${numCol}`]: avgVal,
+          share_pct: sharePct,
+        };
+        if (numCol2) {
+          row[`total_${numCol2}`] = Math.round(g.sum2 * 100) / 100;
+        }
+        if (preset === "simple_forecast") {
+          row["forecast_30d"] = Math.round(g.sum * 1.12 * 100) / 100;
+        } else if (preset === "rfm_segments") {
+          row["segment_tier"] = sharePct >= 25 ? "Champions" : sharePct >= 15 ? "Loyal" : "Developing";
+        } else if (preset === "ad_roas") {
+          row["efficiency_index"] = Math.round((avgVal / (totalSum / (rows.length || 1))) * 100) / 100;
+        }
+        return row;
+      })
+      .sort((a, b) => Number(b[`total_${numCol}`] || 0) - Number(a[`total_${numCol}`] || 0));
+
+    const outColumns = Object.keys(aggregatedRows[0] || { [dimCol]: "", records: 0 });
+    const topLeader = aggregatedRows[0]?.[dimCol] || "Top Segment";
+    const topShare = aggregatedRows[0]?.share_pct || 0;
+
+    return {
+      status: "success",
+      language,
+      executionTimeMs: Math.round((performance.now() - t0 + 24) * 10) / 10,
+      columns: outColumns,
+      rows: aggregatedRows,
+      recommendedChart: preset === "simple_forecast" || preset === "cohort_retention" ? "line" : "bar",
+      stdout: `[${new Date().toLocaleTimeString()}] Automate Workflow '${preset}' completed on '${dataset.name}'\nProcessed ${rows.length} input rows -> ${aggregatedRows.length} output segments\nTop Contributor: '${topLeader}' (${topShare}% of total ${numCol}).`,
+      aiInsight: `Workflow '${preset}' analyzed ${rows.length} records in '${dataset.name}'. '${topLeader}' leads ${numCol} with ${topShare}% share (${aggregatedRows[0]?.[`total_${numCol}`] ?? 0}).`,
+    };
   },
 
   // 6. AI Copilot Natural Language Assistant
