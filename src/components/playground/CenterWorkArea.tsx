@@ -4,11 +4,10 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { SEEDED_FUNCTIONS } from "@/lib/sampleData";
 import { FunctionItem, Language, PipelineStep } from "@/lib/types";
-import { PLAYGROUND_TABS, getPlaygroundTab } from "@/lib/playgroundTabs";
+import { getPlaygroundTab } from "@/lib/playgroundTabs";
 import { api, getAutomateWorkflowDefinition, getAutomatePlaygroundCommand } from "@/lib/api";
 import { toast } from "@/components/ui/Toast";
 import { checkPlanPermission } from "@/lib/plans";
-import { Tabs } from "@/components/ui/Tabs";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { LockBadge } from "@/components/ui/LockBadge";
@@ -408,21 +407,16 @@ export function CenterWorkArea() {
 
   return (
     <div className="h-full flex flex-col bg-[#F4F6F9] border-r border-slate-200 text-slate-900 overflow-hidden">
-      {/* 1. Top Header Bar: Engine Tabs + Mode Toggle + Layout Switcher */}
+      {/* 1. Top Workspace Bar: Active Playground Badge + Next-Stage Linkage + Layout Switcher */}
       <div className="px-3 py-1.5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar max-w-full">
-          {/* Tab Bar: Individual Playgrounds from PLAYGROUND_TABS */}
-          <Tabs
-            variant="editor"
-            className="border-b-0 bg-transparent px-0 pt-0 shrink-0"
-            tabs={PLAYGROUND_TABS.map((t) => ({
-              id: t.id,
-              label: t.label,
-              icon: <span className={`w-2 h-2 rounded-full ${t.dotColor}`} />,
-            }))}
-            activeTab={activeLanguage}
-            onChange={(tab) => handleTabChange(tab as Language)}
-          />
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200">
+            <span className={`w-2 h-2 rounded-full ${currentTabMeta.dotColor}`} />
+            <span className="text-xs font-bold text-slate-900">{currentTabMeta.label}</span>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
+            {currentTabMeta.stageRole} · {currentDataset.name}
+          </span>
         </div>
 
         {/* Right Header: Next-Stage Linkage + Layout Switcher + Function Picker + Ask AI */}
