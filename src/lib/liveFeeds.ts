@@ -284,82 +284,121 @@ export async function fetchCryptoFeed(nowIso: string): Promise<LiveFeedBundle> {
   };
 }
 
+function describeWmoCode(code: number | undefined): string {
+  if (code === undefined || code === null) return "Partly Cloudy";
+  if (code === 0) return "Clear Sky";
+  if (code <= 2) return "Partly Cloudy";
+  if (code === 3) return "Overcast";
+  if (code <= 48) return "Mist / Fog";
+  if (code <= 55) return "Light Drizzle";
+  if (code <= 65) return "Rain Showers";
+  if (code <= 82) return "Heavy Showers";
+  return "Thunderstorm";
+}
+
+function formatForecastDayLabel(dateStr: string): string {
+  const dt = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return dateStr;
+  return dt.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export async function fetchWeatherFeed(nowIso: string): Promise<LiveFeedBundle> {
-  const cities = [
-    { name: "New Delhi", lat: 28.61, lon: 77.21 },
-    { name: "New York", lat: 40.71, lon: -74.01 },
-    { name: "London", lat: 51.51, lon: -0.13 },
-    { name: "Tokyo", lat: 35.68, lon: 139.69 },
-  ];
+  const city = "Bengaluru";
+  const lat = 12.9716;
+  const lon = 77.5946;
   let rows: Record<string, unknown>[] = [];
 
   try {
     const res = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${cities.map((c) => c.lat).join(",")}&longitude=${cities.map((c) => c.lon).join(",")}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=3`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Asia%2FKolkata&forecast_days=7`,
       { next: { revalidate: 3600 } }
     );
     if (res.ok) {
-      const json = (await res.json()) as Array<{
+      const json = (await res.json()) as {
         daily?: {
           time: string[];
+          weathercode?: number[];
           temperature_2m_max: number[];
           temperature_2m_min: number[];
           precipitation_sum: number[];
         };
-      }>;
-      if (Array.isArray(json)) {
-        json.forEach((loc, idx) => {
-          const city = cities[idx]?.name || `Hub-${idx + 1}`;
-          const times = loc.daily?.time || [];
-          times.forEach((d, i) => {
-            rows.push({
-              city,
-              forecast_date: d,
-              temp_max_c: loc.daily?.temperature_2m_max?.[i] ?? 0,
-              temp_min_c: loc.daily?.temperature_2m_min?.[i] ?? 0,
-              precip_mm: loc.daily?.precipitation_sum?.[i] ?? 0,
-              ingested_at: nowIso,
-            });
-          });
+      };
+      const times = json.daily?.time || [];
+      times.forEach((d, i) => {
+        rows.push({
+          city,
+          day_label: formatForecastDayLabel(d),
+          forecast_date: d,
+          condition: describeWmoCode(json.daily?.weathercode?.[i]),
+          temp_max_c: json.daily?.temperature_2m_max?.[i] ?? 0,
+          temp_min_c: json.daily?.temperature_2m_min?.[i] ?? 0,
+          precip_mm: json.daily?.precipitation_sum?.[i] ?? 0,
+          ingested_at: nowIso,
         });
-      }
+      });
     }
   } catch {
     // Fallback below
   }
 
   if (rows.length === 0) {
-    const d0 = nowIso.slice(0, 10);
-    rows = [
-      { city: "New Delhi", forecast_date: d0, temp_max_c: 24.5, temp_min_c: 11.2, precip_mm: 0, ingested_at: nowIso },
-      { city: "New York", forecast_date: d0, temp_max_c: 8.1, temp_min_c: 1.4, precip_mm: 1.2, ingested_at: nowIso },
-      { city: "London", forecast_date: d0, temp_max_c: 9.8, temp_min_c: 4.5, precip_mm: 2.4, ingested_at: nowIso },
-      { city: "Tokyo", forecast_date: d0, temp_max_c: 13.6, temp_min_c: 5.9, precip_mm: 0, ingested_at: nowIso },
+    const baseDate = new Date(`${nowIso.slice(0, 10)}T00:00:00Z`);
+    const fallbackWeek = [
+      { max: 27.4, min: 17.8, precip: 0.0, cond: "Partly Cloudy" },
+      { max: 28.1, min: 18.2, precip: 0.4, cond: "Partly Cloudy" },
+      { max: 27.9, min: 18.0, precip: 1.8, cond: "Light Drizzle" },
+      { max: 26.8, min: 17.5, precip: 4.2, cond: "Rain Showers" },
+      { max: 27.2, min: 17.4, precip: 0.6, cond: "Partly Cloudy" },
+      { max: 28.5, min: 17.9, precip: 0.0, cond: "Clear Sky" },
+      { max: 28.9, min: 18.1, precip: 0.0, cond: "Clear Sky" },
     ];
+    rows = fallbackWeek.map((f, idx) => {
+      const dt = new Date(baseDate.getTime() + idx * 86400000);
+      const d = dt.toISOString().slice(0, 10);
+      return {
+        city,
+        day_label: formatForecastDayLabel(d),
+        forecast_date: d,
+        condition: f.cond,
+        temp_max_c: f.max,
+        temp_min_c: f.min,
+        precip_mm: f.precip,
+        ingested_at: nowIso,
+      };
+    });
   }
 
-  const todayRows = rows.slice(0, 4);
   const avgMax =
-    Math.round((todayRows.reduce((acc, r) => acc + Number(r.temp_max_c || 0), 0) / (todayRows.length || 1)) * 10) /
-    10;
-  const warmest = [...todayRows].sort((a, b) => Number(b.temp_max_c) - Number(a.temp_max_c))[0];
+    Math.round((rows.reduce((acc, r) => acc + Number(r.temp_max_c || 0), 0) / (rows.length || 1)) * 10) / 10;
+  const totalPrecip =
+    Math.round(rows.reduce((acc, r) => acc + Number(r.precip_mm || 0), 0) * 10) / 10;
+  const warmest = [...rows].sort((a, b) => Number(b.temp_max_c) - Number(a.temp_max_c))[0];
+  const weekDelta =
+    Math.round(
+      (Number(rows[rows.length - 1]?.temp_max_c ?? avgMax) - Number(rows[0]?.temp_max_c ?? avgMax)) * 10
+    ) / 10;
 
   return {
     id: "weather",
     tableName: "weather_forecast_daily",
-    title: "Global Hubs Weather Telemetry",
+    title: "Bengaluru 7-Day Weather Forecast",
     provider: "Open-Meteo API",
-    refreshSchedule: "Hourly / Daily",
+    refreshSchedule: "Hourly / 7D Forecast",
     lastSyncedAt: nowIso,
-    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.weather_forecast_daily (\n  city VARCHAR,\n  forecast_date DATE,\n  temp_max_c DOUBLE,\n  temp_min_c DOUBLE,\n  precip_mm DOUBLE,\n  ingested_at TIMESTAMP\n);`,
-    analyticalSql: `SELECT city, ROUND(AVG(temp_max_c), 1) AS avg_max_c, ROUND(SUM(precip_mm), 1) AS total_precip\nFROM dataquery_live.weather_forecast_daily\nGROUP BY city\nORDER BY avg_max_c DESC;`,
+    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.weather_forecast_daily (\n  city VARCHAR,\n  day_label VARCHAR,\n  forecast_date DATE,\n  condition VARCHAR,\n  temp_max_c DOUBLE,\n  temp_min_c DOUBLE,\n  precip_mm DOUBLE,\n  ingested_at TIMESTAMP\n);`,
+    analyticalSql: `SELECT forecast_date, day_label, condition, temp_max_c, temp_min_c, precip_mm\nFROM dataquery_live.weather_forecast_daily\nWHERE city = 'Bengaluru'\nORDER BY forecast_date ASC;`,
     kpi: {
-      label: "Avg Hub Max Temp",
+      label: "Bengaluru 7D Avg High",
       value: `${avgMax}°C`,
-      change: 1.2,
-      subtitle: `Warmest: ${warmest?.city} (${warmest?.temp_max_c}°C)`,
+      change: weekDelta,
+      subtitle: `Today: ${rows[0]?.temp_max_c}°C / ${rows[0]?.temp_min_c}°C · ${rows[0]?.condition}`,
     },
-    aiInsight: `3-day weather telemetry synced across 4 global hubs (${rows.length} records). ${warmest?.city} records the highest peak at ${warmest?.temp_max_c}°C.`,
+    aiInsight: `7-day weather forecast synced for Bengaluru (${rows.length} days). Peak high reaches ${warmest?.temp_max_c}°C on ${warmest?.day_label}; ${totalPrecip}mm cumulative rainfall predicted.`,
     dataset: {
       id: "ds_live_weather",
       name: "weather_forecast_daily",

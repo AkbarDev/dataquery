@@ -246,12 +246,9 @@ export function LiveFeedsCommandCenter() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {feeds.map((feed) => {
             const isSqlOpen = Boolean(showSqlFor[feed.id]);
-            const chartRows =
-              feed.id === "weather"
-                ? feed.dataset.data.slice(0, 4)
-                : feed.dataset.data;
+            const chartRows = feed.dataset.data;
 
-            const xKey = feed.id === "weather" ? "city" : "label";
+            const xKey = feed.id === "weather" ? "day_label" : "label";
 
             const yKey =
               feed.id === "fx"
@@ -320,10 +317,19 @@ export function LiveFeedsCommandCenter() {
                       <div className="h-[220px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           {feed.id === "weather" ? (
-                            <AreaChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+                            <AreaChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 10 }}>
                               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                              <XAxis dataKey={xKey} stroke="#64748b" fontSize={11} tickLine={false} />
-                              <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
+                              <XAxis
+                                dataKey={xKey}
+                                stroke="#64748b"
+                                fontSize={10}
+                                tickLine={false}
+                                interval={0}
+                                angle={-20}
+                                textAnchor="end"
+                                height={44}
+                              />
+                              <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit="°C" />
                               <RechartsTooltip
                                 contentStyle={{
                                   backgroundColor: "#ffffff",
@@ -334,10 +340,19 @@ export function LiveFeedsCommandCenter() {
                               />
                               <Area
                                 type="monotone"
-                                dataKey={yKey}
+                                dataKey="temp_max_c"
+                                name="Max Temp (°C)"
                                 stroke={barColor}
                                 fill={barColor}
-                                fillOpacity={0.18}
+                                fillOpacity={0.2}
+                              />
+                              <Area
+                                type="monotone"
+                                dataKey="temp_min_c"
+                                name="Min Temp (°C)"
+                                stroke="#0284C7"
+                                fill="#0284C7"
+                                fillOpacity={0.12}
                               />
                             </AreaChart>
                           ) : (
@@ -393,6 +408,30 @@ export function LiveFeedsCommandCenter() {
                           <p className="text-[11px] text-slate-700 leading-snug">
                             {feed.industryCallout.benchmarkNote}
                           </p>
+                        </div>
+                      )}
+
+                      {feed.id === "weather" && (
+                        <div className="grid grid-cols-7 gap-1.5 pt-1 text-center">
+                          {chartRows.map((day, idx) => (
+                            <div
+                              key={`blore-day-${idx}`}
+                              className="p-1.5 rounded-md bg-emerald-50/70 border border-emerald-200/80 space-y-0.5"
+                            >
+                              <div className="text-[9px] font-bold text-emerald-800 truncate">
+                                {String(day.day_label ?? "").split(",")[0]}
+                              </div>
+                              <div className="text-[10px] font-mono font-bold text-slate-900">
+                                {String(day.temp_max_c ?? "-")}°
+                              </div>
+                              <div className="text-[9px] font-mono text-sky-700">
+                                {String(day.temp_min_c ?? "-")}°
+                              </div>
+                              <div className="text-[8px] text-slate-600 truncate" title={String(day.condition ?? "")}>
+                                {String(day.condition ?? "")}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
