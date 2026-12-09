@@ -20,6 +20,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
+  Cell,
 } from "recharts";
 import {
   Database,
@@ -246,22 +247,11 @@ export function LiveFeedsCommandCenter() {
           {feeds.map((feed) => {
             const isSqlOpen = Boolean(showSqlFor[feed.id]);
             const chartRows =
-              feed.id === "crypto"
-                ? feed.dataset.data.slice(0, 8)
-                : feed.id === "weather"
+              feed.id === "weather"
                 ? feed.dataset.data.slice(0, 4)
-                : feed.id === "macro"
-                ? feed.dataset.data.slice(0, 5)
                 : feed.dataset.data;
 
-            const xKey =
-              feed.id === "fx"
-                ? "target_currency"
-                : feed.id === "crypto"
-                ? "symbol"
-                : feed.id === "weather"
-                ? "city"
-                : "country_code";
+            const xKey = feed.id === "weather" ? "city" : "label";
 
             const yKey =
               feed.id === "fx"
@@ -326,46 +316,85 @@ export function LiveFeedsCommandCenter() {
                       </pre>
                     </div>
                   ) : (
-                    <div className="h-[200px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        {feed.id === "weather" ? (
-                          <AreaChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                            <XAxis dataKey={xKey} stroke="#64748b" fontSize={11} tickLine={false} />
-                            <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
-                            <RechartsTooltip
-                              contentStyle={{
-                                backgroundColor: "#ffffff",
-                                borderColor: "#e2e8f0",
-                                borderRadius: "8px",
-                                fontSize: "12px",
-                              }}
-                            />
-                            <Area
-                              type="monotone"
-                              dataKey={yKey}
-                              stroke={barColor}
-                              fill={barColor}
-                              fillOpacity={0.18}
-                            />
-                          </AreaChart>
-                        ) : (
-                          <BarChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                            <XAxis dataKey={xKey} stroke="#64748b" fontSize={11} tickLine={false} />
-                            <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
-                            <RechartsTooltip
-                              contentStyle={{
-                                backgroundColor: "#ffffff",
-                                borderColor: "#e2e8f0",
-                                borderRadius: "8px",
-                                fontSize: "12px",
-                              }}
-                            />
-                            <Bar dataKey={yKey} fill={barColor} radius={[4, 4, 0, 0]} />
-                          </BarChart>
-                        )}
-                      </ResponsiveContainer>
+                    <div className="space-y-2.5">
+                      <div className="h-[220px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          {feed.id === "weather" ? (
+                            <AreaChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                              <XAxis dataKey={xKey} stroke="#64748b" fontSize={11} tickLine={false} />
+                              <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
+                              <RechartsTooltip
+                                contentStyle={{
+                                  backgroundColor: "#ffffff",
+                                  borderColor: "#e2e8f0",
+                                  borderRadius: "8px",
+                                  fontSize: "12px",
+                                }}
+                              />
+                              <Area
+                                type="monotone"
+                                dataKey={yKey}
+                                stroke={barColor}
+                                fill={barColor}
+                                fillOpacity={0.18}
+                              />
+                            </AreaChart>
+                          ) : (
+                            <BarChart data={chartRows} margin={{ top: 8, right: 12, left: -10, bottom: 10 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                              <XAxis
+                                dataKey={xKey}
+                                stroke="#64748b"
+                                fontSize={10}
+                                tickLine={false}
+                                interval={0}
+                                angle={-25}
+                                textAnchor="end"
+                                height={48}
+                              />
+                              <YAxis stroke="#64748b" fontSize={11} tickLine={false} />
+                              <RechartsTooltip
+                                contentStyle={{
+                                  backgroundColor: "#ffffff",
+                                  borderColor: "#e2e8f0",
+                                  borderRadius: "8px",
+                                  fontSize: "12px",
+                                }}
+                              />
+                              <Bar dataKey={yKey} radius={[4, 4, 0, 0]}>
+                                {chartRows.map((entry, idx) => (
+                                  <Cell
+                                    key={`cell-${idx}`}
+                                    fill={Boolean(entry.is_india) ? "#F59E0B" : barColor}
+                                  />
+                                ))}
+                              </Bar>
+                            </BarChart>
+                          )}
+                        </ResponsiveContainer>
+                      </div>
+
+                      {feed.industryCallout && (
+                        <div className="p-2.5 rounded-md bg-amber-50/70 border border-amber-200/80 text-left space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                              {feed.industryCallout.badge}
+                            </span>
+                            <div className="flex items-center gap-2 text-[10px] font-mono">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white font-bold">
+                                {feed.industryCallout.indiaStat}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                                {feed.industryCallout.globalLeaderStat}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-slate-700 leading-snug">
+                            {feed.industryCallout.benchmarkNote}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -373,6 +402,162 @@ export function LiveFeedsCommandCenter() {
             );
           })}
         </div>
+
+        {/* 3b. India vs Top 10 Global Players — Micro & Macro Economic Benchmark */}
+        {feeds.length >= 4 && (() => {
+          const fxFeed = feeds.find((f) => f.id === "fx");
+          const cryptoFeed = feeds.find((f) => f.id === "crypto");
+          const macroFeed = feeds.find((f) => f.id === "macro");
+          const indiaFx = fxFeed?.dataset.data.find((r) => Boolean(r.is_india));
+          const leaderFx = fxFeed?.dataset.data[0];
+          const indiaCrypto = cryptoFeed?.dataset.data.find((r) => Boolean(r.is_india));
+          const leaderCrypto = cryptoFeed?.dataset.data[0];
+          const indiaMacro = macroFeed?.dataset.data.find((r) => Boolean(r.is_india));
+          const leaderMacro = macroFeed?.dataset.data[0];
+
+          return (
+            <div className="p-5 rounded-lg bg-white border border-slate-200 border-l-4 border-l-amber-500 shadow-2xs space-y-4 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px] uppercase tracking-wider">
+                      India Benchmark
+                    </span>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      India vs Top 10 Global Players — Micro &amp; Macro Economic Factors
+                    </h3>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Cross-feed benchmarking across Forex purchasing power, Web3 digital asset ecosystems, and World Bank Macro &amp; Micro GDP indicators (Weather telemetry excluded).
+                  </p>
+                </div>
+                <Badge variant="warning" size="sm">3 Economic Feeds · 11 Players</Badge>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* FX Benchmark */}
+                <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <TrendingUp className="w-3.5 h-3.5 text-[#0284C7]" />
+                      <span>Global Forex &amp; Purchasing Power</span>
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                      Rank #{String(indiaFx?.rank ?? "-")}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">India (INR / USD)</div>
+                      <div className="font-mono font-bold text-slate-900">
+                        {String(indiaFx?.exchange_rate ?? "-")} INR
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        1K INR = ${String(indiaFx?.usd_per_1000_units ?? "-")}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">
+                        #1 ({String(leaderFx?.target_currency ?? "TOP")})
+                      </div>
+                      <div className="font-mono font-bold text-slate-900">
+                        {String(leaderFx?.exchange_rate ?? "-")}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        1K = ${String(leaderFx?.usd_per_1000_units ?? "-")}
+                      </div>
+                    </div>
+                  </div>
+                  {fxFeed?.industryCallout && (
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      {fxFeed.industryCallout.benchmarkNote}
+                    </p>
+                  )}
+                </div>
+
+                {/* Crypto / Web3 Benchmark */}
+                <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Coins className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Crypto &amp; Web3 Market Cap</span>
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                      {String(indiaCrypto?.label ?? "#IND POL")}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">India Hub ({String(indiaCrypto?.symbol ?? "POL")})</div>
+                      <div className="font-mono font-bold text-slate-900">
+                        ${String(indiaCrypto?.market_cap_b ?? "-")}B Cap
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        24h: {String(indiaCrypto?.change_24h_pct ?? "-")}%
+                      </div>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">
+                        #1 ({String(leaderCrypto?.symbol ?? "BTC")})
+                      </div>
+                      <div className="font-mono font-bold text-slate-900">
+                        ${String(leaderCrypto?.market_cap_b ?? "-")}B Cap
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        24h: {String(leaderCrypto?.change_24h_pct ?? "-")}%
+                      </div>
+                    </div>
+                  </div>
+                  {cryptoFeed?.industryCallout && (
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      {cryptoFeed.industryCallout.benchmarkNote}
+                    </p>
+                  )}
+                </div>
+
+                {/* Macro & Micro GDP Benchmark */}
+                <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>Macro GDP &amp; Micro Per Capita</span>
+                    </span>
+                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                      Rank #{String(indiaMacro?.rank ?? "-")}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">India ({String(indiaMacro?.country_code ?? "IND")})</div>
+                      <div className="font-mono font-bold text-slate-900">
+                        ${String(indiaMacro?.gdp_trillion_usd ?? "-")}T · +{String(indiaMacro?.gdp_growth_pct ?? "-")}%
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        Per Capita: ${String(indiaMacro?.gdp_per_capita_usd ?? "-")}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <div className="text-slate-500 text-[10px]">
+                        #1 ({String(leaderMacro?.country_code ?? "USA")})
+                      </div>
+                      <div className="font-mono font-bold text-slate-900">
+                        ${String(leaderMacro?.gdp_trillion_usd ?? "-")}T · +{String(leaderMacro?.gdp_growth_pct ?? "-")}%
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        Per Capita: ${String(leaderMacro?.gdp_per_capita_usd ?? "-")}
+                      </div>
+                    </div>
+                  </div>
+                  {macroFeed?.industryCallout && (
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      {macroFeed.industryCallout.benchmarkNote}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 4. Real-Time AI Insights + Live DuckDB Table Preview */}
         {activeFeed && (

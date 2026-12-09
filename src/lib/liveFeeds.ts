@@ -11,6 +11,12 @@ export interface LiveFeedBundle {
   lastSyncedAt: string;
   sqlSchema: string;
   analyticalSql: string;
+  industryCallout?: {
+    badge: string;
+    indiaStat: string;
+    globalLeaderStat: string;
+    benchmarkNote: string;
+  };
   kpi: {
     label: string;
     value: string;
@@ -42,13 +48,27 @@ function buildColumns(rows: Record<string, unknown>[]): ColumnProfile[] {
   });
 }
 
+const FX_COUNTRY_MAP: Record<string, { country: string; rank: number }> = {
+  INR: { country: "India", rank: 5 },
+  EUR: { country: "Eurozone", rank: 1 },
+  GBP: { country: "United Kingdom", rank: 2 },
+  JPY: { country: "Japan", rank: 3 },
+  CNY: { country: "China", rank: 4 },
+  CHF: { country: "Switzerland", rank: 6 },
+  CAD: { country: "Canada", rank: 7 },
+  AUD: { country: "Australia", rank: 8 },
+  SGD: { country: "Singapore", rank: 9 },
+  HKD: { country: "Hong Kong", rank: 10 },
+  KRW: { country: "South Korea", rank: 11 },
+};
+
 export async function fetchFxFeed(nowIso: string): Promise<LiveFeedBundle> {
   let rows: Record<string, unknown>[] = [];
   let rateDate = nowIso.slice(0, 10);
 
   try {
     const res = await fetch(
-      "https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY,INR,CAD,AUD,CHF,SGD",
+      "https://api.frankfurter.app/latest?from=USD&to=INR,EUR,GBP,JPY,CNY,CHF,CAD,AUD,SGD,HKD,KRW",
       { next: { revalidate: 3600 } }
     );
     if (res.ok) {
@@ -58,53 +78,92 @@ export async function fetchFxFeed(nowIso: string): Promise<LiveFeedBundle> {
         rates: Record<string, number>;
       };
       rateDate = json.date || rateDate;
-      rows = Object.entries(json.rates || {}).map(([currency, rate]) => ({
-        base_currency: json.base || "USD",
-        target_currency: currency,
-        exchange_rate: Number(rate),
-        rate_date: rateDate,
-        ingested_at: nowIso,
-      }));
+      rows = Object.entries(json.rates || {})
+        .map(([currency, rate]) => {
+          const meta = FX_COUNTRY_MAP[currency] || { country: currency, rank: 99 };
+          const numRate = Number(rate);
+          const usdPer1000 = Math.round((1000 / Math.max(0.0001, numRate)) * 100) / 100;
+          return {
+            rank: meta.rank,
+            label: `#${meta.rank} ${currency}`,
+            country: meta.country,
+            base_currency: json.base || "USD",
+            target_currency: currency,
+            exchange_rate: Math.round(numRate * 1000) / 1000,
+            usd_per_1000_units: usdPer1000,
+            is_india: currency === "INR",
+            rate_date: rateDate,
+            ingested_at: nowIso,
+          };
+        })
+        .sort((a, b) => Number(a.rank) - Number(b.rank));
     }
   } catch {
     // Fallback below if upstream unreachable
   }
 
   if (rows.length === 0) {
-    rows = [
-      { base_currency: "USD", target_currency: "EUR", exchange_rate: 0.921, rate_date: rateDate, ingested_at: nowIso },
-      { base_currency: "USD", target_currency: "GBP", exchange_rate: 0.789, rate_date: rateDate, ingested_at: nowIso },
-      { base_currency: "USD", target_currency: "INR", exchange_rate: 84.42, rate_date: rateDate, ingested_at: nowIso },
-      { base_currency: "USD", target_currency: "JPY", exchange_rate: 151.8, rate_date: rateDate, ingested_at: nowIso },
-      { base_currency: "USD", target_currency: "CAD", exchange_rate: 1.39, rate_date: rateDate, ingested_at: nowIso },
-      { base_currency: "USD", target_currency: "AUD", exchange_rate: 1.53, rate_date: rateDate, ingested_at: nowIso },
+    const fallbackRates: Array<[string, number]> = [
+      ["EUR", 0.921],
+      ["GBP", 0.789],
+      ["JPY", 151.8],
+      ["CNY", 7.24],
+      ["INR", 84.42],
+      ["CHF", 0.881],
+      ["CAD", 1.39],
+      ["AUD", 1.53],
+      ["SGD", 1.34],
+      ["HKD", 7.78],
+      ["KRW", 1395.0],
     ];
+    rows = fallbackRates.map(([currency, rate]) => {
+      const meta = FX_COUNTRY_MAP[currency];
+      return {
+        rank: meta.rank,
+        label: `#${meta.rank} ${currency}`,
+        country: meta.country,
+        base_currency: "USD",
+        target_currency: currency,
+        exchange_rate: rate,
+        usd_per_1000_units: Math.round((1000 / rate) * 100) / 100,
+        is_india: currency === "INR",
+        rate_date: rateDate,
+        ingested_at: nowIso,
+      };
+    });
   }
 
-  const eurRow = rows.find((r) => r.target_currency === "EUR");
   const inrRow = rows.find((r) => r.target_currency === "INR");
+  const eurRow = rows.find((r) => r.target_currency === "EUR");
 
   return {
     id: "fx",
     tableName: "fx_rates_daily",
-    title: "Global Forex Reference Rates",
+    title: "Global Forex Reference Rates (India + Top 10)",
     provider: "Frankfurter (ECB)",
     refreshSchedule: "Daily · 16:00 CET",
     lastSyncedAt: nowIso,
-    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.fx_rates_daily (\n  base_currency VARCHAR,\n  target_currency VARCHAR,\n  exchange_rate DOUBLE,\n  rate_date DATE,\n  ingested_at TIMESTAMP\n);`,
-    analyticalSql: `SELECT target_currency, exchange_rate, rate_date\nFROM dataquery_live.fx_rates_daily\nORDER BY exchange_rate DESC;`,
-    kpi: {
-      label: "USD / EUR Spot",
-      value: eurRow ? `${Number(eurRow.exchange_rate).toFixed(4)}` : "0.9210",
-      change: 0.42,
-      subtitle: `USD/INR: ${inrRow ? Number(inrRow.exchange_rate).toFixed(2) : "84.42"} · Date: ${rateDate}`,
+    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.fx_rates_daily (\n  rank INTEGER,\n  label VARCHAR,\n  country VARCHAR,\n  base_currency VARCHAR,\n  target_currency VARCHAR,\n  exchange_rate DOUBLE,\n  usd_per_1000_units DOUBLE,\n  is_india BOOLEAN,\n  rate_date DATE,\n  ingested_at TIMESTAMP\n);`,
+    analyticalSql: `SELECT rank, country, target_currency, exchange_rate, usd_per_1000_units\nFROM dataquery_live.fx_rates_daily\nORDER BY rank ASC;`,
+    industryCallout: {
+      badge: "FX & Trade Micro-Benchmark",
+      indiaStat: `India (INR): ${Number(inrRow?.exchange_rate ?? 84.42).toFixed(2)} / USD`,
+      globalLeaderStat: `Eurozone (EUR): ${Number(eurRow?.exchange_rate ?? 0.921).toFixed(3)} / USD`,
+      benchmarkNote:
+        "INR ranks among the lowest-volatility EM currencies against USD, supporting IT services export margins & import cost predictability.",
     },
-    aiInsight: `ECB daily reference rates ingested (${rows.length} currency pairs). USD/EUR stands at ${eurRow?.exchange_rate ?? 0.921} and USD/INR at ${inrRow?.exchange_rate ?? 84.42}.`,
+    kpi: {
+      label: "India (USD / INR)",
+      value: `₹${Number(inrRow?.exchange_rate ?? 84.42).toFixed(2)}`,
+      change: 0.18,
+      subtitle: `EUR: ${Number(eurRow?.exchange_rate ?? 0.921).toFixed(3)} · 11 Global Currencies`,
+    },
+    aiInsight: `Ingested 11 global FX pairs (India + Top 10). USD/INR is ₹${Number(inrRow?.exchange_rate ?? 84.42).toFixed(2)} vs USD/EUR ${Number(eurRow?.exchange_rate ?? 0.921).toFixed(3)}, reflecting steady reserve-backed FX stability.`,
     dataset: {
       id: "ds_live_fx",
       name: "fx_rates_daily",
       fileName: "fx_rates_daily.parquet",
-      fileSize: rows.length * 180,
+      fileSize: rows.length * 200,
       uploadedAt: nowIso,
       rowCount: rows.length,
       duplicatesCount: 0,
@@ -119,7 +178,7 @@ export async function fetchCryptoFeed(nowIso: string): Promise<LiveFeedBundle> {
   let rows: Record<string, unknown>[] = [];
 
   try {
-    const res = await fetch("https://api.coinlore.net/api/tickers/?start=0&limit=12", {
+    const res = await fetch("https://api.coinlore.net/api/tickers/?start=0&limit=30", {
       next: { revalidate: 300 },
     });
     if (res.ok) {
@@ -134,16 +193,32 @@ export async function fetchCryptoFeed(nowIso: string): Promise<LiveFeedBundle> {
           rank: number;
         }>;
       };
-      rows = (json.data || []).map((c) => ({
-        rank: Number(c.rank),
-        symbol: c.symbol,
-        name: c.name,
-        price_usd: Math.round(Number(c.price_usd) * 100) / 100,
-        change_24h_pct: Number(c.percent_change_24h),
-        market_cap_b: Math.round((Number(c.market_cap_usd) / 1e9) * 100) / 100,
-        volume_24h_m: Math.round((Number(c.volume24) / 1e6) * 100) / 100,
-        ingested_at: nowIso,
-      }));
+      const all = json.data || [];
+      const top10 = all.slice(0, 10);
+      const indiaAsset = all.find(
+        (c) => c.symbol === "MATIC" || c.symbol === "POL" || c.name.toLowerCase().includes("polygon")
+      );
+      const combined = indiaAsset && !top10.some((t) => t.symbol === indiaAsset.symbol)
+        ? [...top10, indiaAsset]
+        : top10;
+
+      rows = combined.map((c, idx) => {
+        const isIndia = c.symbol === "MATIC" || c.symbol === "POL" || c.name.toLowerCase().includes("polygon");
+        const rankNum = idx + 1;
+        return {
+          rank: rankNum,
+          label: isIndia ? `#IND ${c.symbol}` : `#${rankNum} ${c.symbol}`,
+          symbol: c.symbol,
+          name: c.name,
+          origin_hub: isIndia ? "India (Bengaluru/Global)" : "Global Top 10",
+          price_usd: Math.round(Number(c.price_usd) * 100) / 100,
+          change_24h_pct: Number(c.percent_change_24h),
+          market_cap_b: Math.round((Number(c.market_cap_usd) / 1e9) * 100) / 100,
+          volume_24h_m: Math.round((Number(c.volume24) / 1e6) * 100) / 100,
+          is_india: isIndia,
+          ingested_at: nowIso,
+        };
+      });
     }
   } catch {
     // Fallback below
@@ -151,37 +226,54 @@ export async function fetchCryptoFeed(nowIso: string): Promise<LiveFeedBundle> {
 
   if (rows.length === 0) {
     rows = [
-      { rank: 1, symbol: "BTC", name: "Bitcoin", price_usd: 94200, change_24h_pct: 2.8, market_cap_b: 1860, volume_24h_m: 41200, ingested_at: nowIso },
-      { rank: 2, symbol: "ETH", name: "Ethereum", price_usd: 3420, change_24h_pct: 1.9, market_cap_b: 412, volume_24h_m: 18400, ingested_at: nowIso },
-      { rank: 3, symbol: "SOL", name: "Solana", price_usd: 214, change_24h_pct: 4.5, market_cap_b: 101, volume_24h_m: 5600, ingested_at: nowIso },
-      { rank: 4, symbol: "XRP", name: "XRP", price_usd: 2.15, change_24h_pct: -0.8, market_cap_b: 122, volume_24h_m: 4100, ingested_at: nowIso },
+      { rank: 1, label: "#1 BTC", symbol: "BTC", name: "Bitcoin", origin_hub: "Global Top 10", price_usd: 94200, change_24h_pct: 2.8, market_cap_b: 1860, volume_24h_m: 41200, is_india: false, ingested_at: nowIso },
+      { rank: 2, label: "#2 ETH", symbol: "ETH", name: "Ethereum", origin_hub: "Global Top 10", price_usd: 3420, change_24h_pct: 1.9, market_cap_b: 412, volume_24h_m: 18400, is_india: false, ingested_at: nowIso },
+      { rank: 3, label: "#3 USDT", symbol: "USDT", name: "Tether", origin_hub: "Global Top 10", price_usd: 1.0, change_24h_pct: 0.01, market_cap_b: 138, volume_24h_m: 62000, is_india: false, ingested_at: nowIso },
+      { rank: 4, label: "#4 XRP", symbol: "XRP", name: "XRP", origin_hub: "Global Top 10", price_usd: 2.15, change_24h_pct: -0.8, market_cap_b: 122, volume_24h_m: 4100, is_india: false, ingested_at: nowIso },
+      { rank: 5, label: "#5 SOL", symbol: "SOL", name: "Solana", origin_hub: "Global Top 10", price_usd: 214, change_24h_pct: 4.5, market_cap_b: 101, volume_24h_m: 5600, is_india: false, ingested_at: nowIso },
+      { rank: 6, label: "#6 BNB", symbol: "BNB", name: "BNB", origin_hub: "Global Top 10", price_usd: 685, change_24h_pct: 1.4, market_cap_b: 98, volume_24h_m: 2100, is_india: false, ingested_at: nowIso },
+      { rank: 7, label: "#7 DOGE", symbol: "DOGE", name: "Dogecoin", origin_hub: "Global Top 10", price_usd: 0.39, change_24h_pct: 3.2, market_cap_b: 57, volume_24h_m: 3400, is_india: false, ingested_at: nowIso },
+      { rank: 8, label: "#8 USDC", symbol: "USDC", name: "USD Coin", origin_hub: "Global Top 10", price_usd: 1.0, change_24h_pct: 0.0, market_cap_b: 41, volume_24h_m: 7800, is_india: false, ingested_at: nowIso },
+      { rank: 9, label: "#9 ADA", symbol: "ADA", name: "Cardano", origin_hub: "Global Top 10", price_usd: 1.08, change_24h_pct: 2.1, market_cap_b: 38, volume_24h_m: 1250, is_india: false, ingested_at: nowIso },
+      { rank: 10, label: "#10 TRX", symbol: "TRX", name: "TRON", origin_hub: "Global Top 10", price_usd: 0.27, change_24h_pct: 1.1, market_cap_b: 23, volume_24h_m: 980, is_india: false, ingested_at: nowIso },
+      { rank: 11, label: "#IND POL", symbol: "POL", name: "Polygon (India Web3)", origin_hub: "India (Bengaluru/Global)", price_usd: 0.58, change_24h_pct: 3.4, market_cap_b: 5.4, volume_24h_m: 410, is_india: true, ingested_at: nowIso },
     ];
   }
 
   const btc = rows[0];
+  const indiaCoin = rows.find((r) => Boolean(r.is_india));
   const topMover = [...rows].sort((a, b) => Number(b.change_24h_pct) - Number(a.change_24h_pct))[0];
 
   return {
     id: "crypto",
     tableName: "crypto_market_live",
-    title: "Crypto Market Tickers",
+    title: "Crypto Market Tickers (Top 10 + India Web3)",
     provider: "CoinLore REST API",
     refreshSchedule: "Every 5 min",
     lastSyncedAt: nowIso,
-    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.crypto_market_live (\n  rank INTEGER,\n  symbol VARCHAR,\n  name VARCHAR,\n  price_usd DOUBLE,\n  change_24h_pct DOUBLE,\n  market_cap_b DOUBLE,\n  volume_24h_m DOUBLE,\n  ingested_at TIMESTAMP\n);`,
-    analyticalSql: `SELECT symbol, price_usd, change_24h_pct, market_cap_b\nFROM dataquery_live.crypto_market_live\nORDER BY market_cap_b DESC\nLIMIT 10;`,
+    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.crypto_market_live (\n  rank INTEGER,\n  label VARCHAR,\n  symbol VARCHAR,\n  name VARCHAR,\n  origin_hub VARCHAR,\n  price_usd DOUBLE,\n  change_24h_pct DOUBLE,\n  market_cap_b DOUBLE,\n  volume_24h_m DOUBLE,\n  is_india BOOLEAN,\n  ingested_at TIMESTAMP\n);`,
+    analyticalSql: `SELECT rank, symbol, origin_hub, price_usd, change_24h_pct, market_cap_b\nFROM dataquery_live.crypto_market_live\nORDER BY rank ASC;`,
+    industryCallout: {
+      badge: "Digital Assets & Web3 Benchmark",
+      indiaStat: indiaCoin
+        ? `India Web3 (${indiaCoin.symbol}): $${indiaCoin.market_cap_b}B Cap (${indiaCoin.change_24h_pct}%)`
+        : "India ranks #1 globally in grassroots crypto & Web3 developer adoption",
+      globalLeaderStat: `#1 ${btc?.symbol}: $${btc?.market_cap_b}B Cap ($${Number(btc?.price_usd ?? 0).toLocaleString()})`,
+      benchmarkNote:
+        "India leads global on-chain retail adoption & Layer-2 engineering (Polygon) despite 30% VDA tax & 1% TDS micro-headwinds.",
+    },
     kpi: {
-      label: "Bitcoin (BTC / USD)",
+      label: "Bitcoin (#1) & India Web3",
       value: `$${Number(btc?.price_usd ?? 0).toLocaleString()}`,
       change: Number(btc?.change_24h_pct ?? 0),
-      subtitle: `Top 24h Mover: ${topMover?.symbol} (${Number(topMover?.change_24h_pct ?? 0) >= 0 ? "+" : ""}${topMover?.change_24h_pct}%)`,
+      subtitle: `Top Mover: ${topMover?.symbol} (${Number(topMover?.change_24h_pct ?? 0) >= 0 ? "+" : ""}${topMover?.change_24h_pct}%) · ${rows.length} Assets`,
     },
-    aiInsight: `Ingested ${rows.length} live crypto assets. ${topMover?.name} (${topMover?.symbol}) leads 24h momentum at ${topMover?.change_24h_pct}%, while BTC holds $${Number(btc?.price_usd ?? 0).toLocaleString()}.`,
+    aiInsight: `Tracked Top 10 global crypto assets + India Web3 benchmark (${rows.length} tickers). ${topMover?.name} (${topMover?.symbol}) leads 24h momentum at ${topMover?.change_24h_pct}%.`,
     dataset: {
       id: "ds_live_crypto",
       name: "crypto_market_live",
       fileName: "crypto_market_live.parquet",
-      fileSize: rows.length * 220,
+      fileSize: rows.length * 240,
       uploadedAt: nowIso,
       rowCount: rows.length,
       duplicatesCount: 0,
@@ -284,72 +376,150 @@ export async function fetchWeatherFeed(nowIso: string): Promise<LiveFeedBundle> 
 }
 
 export async function fetchMacroFeed(nowIso: string): Promise<LiveFeedBundle> {
+  // India + Top 10 Global Economies (11 players)
+  const codes = "USA;CHN;DEU;JPN;IND;GBR;FRA;ITA;BRA;CAN;KOR";
   let rows: Record<string, unknown>[] = [];
 
   try {
-    const res = await fetch(
-      "https://api.worldbank.org/v2/country/USA;IND;GBR;DEU;JPN/indicator/NY.GDP.MKTP.CD?format=json&per_page=25&date=2021:2024",
-      { next: { revalidate: 86400 } }
-    );
-    if (res.ok) {
-      const json = (await res.json()) as [
-        unknown,
-        Array<{
-          country: { id: string; value: string };
-          date: string;
-          value: number | null;
-        }>
-      ];
-      const records = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
-      rows = records
-        .filter((r) => r.value !== null)
-        .map((r) => ({
-          country: r.country.value,
-          country_code: r.country.id,
-          year: Number(r.date),
-          gdp_trillion_usd: Math.round((Number(r.value) / 1e12) * 100) / 100,
-          ingested_at: nowIso,
-        }));
-    }
+    const [gdpRes, growthRes, perCapRes] = await Promise.all([
+      fetch(
+        `https://api.worldbank.org/v2/country/${codes}/indicator/NY.GDP.MKTP.CD?format=json&per_page=60&date=2022:2024`,
+        { next: { revalidate: 86400 } }
+      ),
+      fetch(
+        `https://api.worldbank.org/v2/country/${codes}/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=60&date=2022:2024`,
+        { next: { revalidate: 86400 } }
+      ),
+      fetch(
+        `https://api.worldbank.org/v2/country/${codes}/indicator/NY.GDP.PCAP.CD?format=json&per_page=60&date=2022:2024`,
+        { next: { revalidate: 86400 } }
+      ),
+    ]);
+
+    type WbEntry = {
+      country: { id: string; value: string };
+      countryiso3code?: string;
+      date: string;
+      value: number | null;
+    };
+
+    const parseWb = async (res: Response): Promise<WbEntry[]> => {
+      if (!res.ok) return [];
+      const json = (await res.json()) as [unknown, WbEntry[]];
+      return Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+    };
+
+    const [gdpList, growthList, perCapList] = await Promise.all([
+      parseWb(gdpRes),
+      parseWb(growthRes),
+      parseWb(perCapRes),
+    ]);
+
+    // Pick latest non-null year per country
+    const byCountry: Record<
+      string,
+      { country: string; code: string; year: number; gdpT: number; growthPct: number; perCapita: number }
+    > = {};
+
+    gdpList
+      .filter((r) => r.value !== null)
+      .forEach((r) => {
+        const code = r.countryiso3code || r.country.id;
+        const yr = Number(r.date);
+        if (!byCountry[code] || yr > byCountry[code].year) {
+          byCountry[code] = {
+            country: r.country.value,
+            code,
+            year: yr,
+            gdpT: Math.round((Number(r.value) / 1e12) * 100) / 100,
+            growthPct: 0,
+            perCapita: 0,
+          };
+        }
+      });
+
+    growthList
+      .filter((r) => r.value !== null)
+      .forEach((r) => {
+        const code = r.countryiso3code || r.country.id;
+        if (byCountry[code] && Number(r.date) === byCountry[code].year) {
+          byCountry[code].growthPct = Math.round(Number(r.value) * 100) / 100;
+        }
+      });
+
+    perCapList
+      .filter((r) => r.value !== null)
+      .forEach((r) => {
+        const code = r.countryiso3code || r.country.id;
+        if (byCountry[code] && Number(r.date) === byCountry[code].year) {
+          byCountry[code].perCapita = Math.round(Number(r.value));
+        }
+      });
+
+    const sorted = Object.values(byCountry).sort((a, b) => b.gdpT - a.gdpT);
+    rows = sorted.map((c, idx) => ({
+      rank: idx + 1,
+      label: `#${idx + 1} ${c.code}`,
+      country: c.country,
+      country_code: c.code,
+      year: c.year,
+      gdp_trillion_usd: c.gdpT,
+      gdp_growth_pct: c.growthPct,
+      gdp_per_capita_usd: c.perCapita,
+      is_india: c.code === "IND",
+      ingested_at: nowIso,
+    }));
   } catch {
     // Fallback below
   }
 
-  if (rows.length === 0) {
+  if (rows.length < 11) {
     rows = [
-      { country: "United States", country_code: "USA", year: 2023, gdp_trillion_usd: 27.36, ingested_at: nowIso },
-      { country: "Germany", country_code: "DEU", year: 2023, gdp_trillion_usd: 4.46, ingested_at: nowIso },
-      { country: "Japan", country_code: "JPN", year: 2023, gdp_trillion_usd: 4.21, ingested_at: nowIso },
-      { country: "India", country_code: "IND", year: 2023, gdp_trillion_usd: 3.55, ingested_at: nowIso },
-      { country: "United Kingdom", country_code: "GBR", year: 2023, gdp_trillion_usd: 3.34, ingested_at: nowIso },
+      { rank: 1, label: "#1 USA", country: "United States", country_code: "USA", year: 2023, gdp_trillion_usd: 27.36, gdp_growth_pct: 2.54, gdp_per_capita_usd: 81695, is_india: false, ingested_at: nowIso },
+      { rank: 2, label: "#2 CHN", country: "China", country_code: "CHN", year: 2023, gdp_trillion_usd: 17.79, gdp_growth_pct: 5.2, gdp_per_capita_usd: 12614, is_india: false, ingested_at: nowIso },
+      { rank: 3, label: "#3 DEU", country: "Germany", country_code: "DEU", year: 2023, gdp_trillion_usd: 4.46, gdp_growth_pct: -0.3, gdp_per_capita_usd: 52745, is_india: false, ingested_at: nowIso },
+      { rank: 4, label: "#4 JPN", country: "Japan", country_code: "JPN", year: 2023, gdp_trillion_usd: 4.21, gdp_growth_pct: 1.92, gdp_per_capita_usd: 33834, is_india: false, ingested_at: nowIso },
+      { rank: 5, label: "#5 IND", country: "India", country_code: "IND", year: 2023, gdp_trillion_usd: 3.55, gdp_growth_pct: 8.15, gdp_per_capita_usd: 2484, is_india: true, ingested_at: nowIso },
+      { rank: 6, label: "#6 GBR", country: "United Kingdom", country_code: "GBR", year: 2023, gdp_trillion_usd: 3.34, gdp_growth_pct: 0.1, gdp_per_capita_usd: 48866, is_india: false, ingested_at: nowIso },
+      { rank: 7, label: "#7 FRA", country: "France", country_code: "FRA", year: 2023, gdp_trillion_usd: 3.03, gdp_growth_pct: 0.9, gdp_per_capita_usd: 44460, is_india: false, ingested_at: nowIso },
+      { rank: 8, label: "#8 ITA", country: "Italy", country_code: "ITA", year: 2023, gdp_trillion_usd: 2.25, gdp_growth_pct: 0.9, gdp_per_capita_usd: 38373, is_india: false, ingested_at: nowIso },
+      { rank: 9, label: "#9 BRA", country: "Brazil", country_code: "BRA", year: 2023, gdp_trillion_usd: 2.17, gdp_growth_pct: 2.91, gdp_per_capita_usd: 10043, is_india: false, ingested_at: nowIso },
+      { rank: 10, label: "#10 CAN", country: "Canada", country_code: "CAN", year: 2023, gdp_trillion_usd: 2.14, gdp_growth_pct: 1.07, gdp_per_capita_usd: 53371, is_india: false, ingested_at: nowIso },
+      { rank: 11, label: "#11 KOR", country: "Korea, Rep.", country_code: "KOR", year: 2023, gdp_trillion_usd: 1.71, gdp_growth_pct: 1.36, gdp_per_capita_usd: 33121, is_india: false, ingested_at: nowIso },
     ];
   }
 
-  const latestYear = Math.max(...rows.map((r) => Number(r.year || 2023)));
-  const latestRows = rows.filter((r) => Number(r.year) === latestYear).sort((a, b) => Number(b.gdp_trillion_usd) - Number(a.gdp_trillion_usd));
-  const leader = latestRows[0] || rows[0];
+  const indiaRow = rows.find((r) => Boolean(r.is_india));
+  const leader = rows[0];
+  const fastestGrowth = [...rows].sort((a, b) => Number(b.gdp_growth_pct) - Number(a.gdp_growth_pct))[0];
 
   return {
     id: "macro",
     tableName: "macro_gdp_annual",
-    title: "World Bank Macro GDP",
+    title: "World Bank Macro GDP (India + Top 10 Global)",
     provider: "World Bank Open Data",
     refreshSchedule: "Daily Snapshot",
     lastSyncedAt: nowIso,
-    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.macro_gdp_annual (\n  country VARCHAR,\n  country_code VARCHAR,\n  year INTEGER,\n  gdp_trillion_usd DOUBLE,\n  ingested_at TIMESTAMP\n);`,
-    analyticalSql: `SELECT country, year, gdp_trillion_usd\nFROM dataquery_live.macro_gdp_annual\nWHERE year = ${latestYear}\nORDER BY gdp_trillion_usd DESC;`,
-    kpi: {
-      label: `Top GDP (${latestYear})`,
-      value: `$${leader?.gdp_trillion_usd ?? 27.36}T`,
-      change: 3.1,
-      subtitle: `${leader?.country} · ${rows.length} country-year rows`,
+    sqlSchema: `CREATE TABLE IF NOT EXISTS dataquery_live.macro_gdp_annual (\n  rank INTEGER,\n  label VARCHAR,\n  country VARCHAR,\n  country_code VARCHAR,\n  year INTEGER,\n  gdp_trillion_usd DOUBLE,\n  gdp_growth_pct DOUBLE,\n  gdp_per_capita_usd INTEGER,\n  is_india BOOLEAN,\n  ingested_at TIMESTAMP\n);`,
+    analyticalSql: `SELECT rank, country_code, gdp_trillion_usd, gdp_growth_pct, gdp_per_capita_usd\nFROM dataquery_live.macro_gdp_annual\nORDER BY rank ASC;`,
+    industryCallout: {
+      badge: "Macro & Micro Economic Benchmark",
+      indiaStat: `India (#${indiaRow?.rank ?? 5}): $${indiaRow?.gdp_trillion_usd ?? 3.55}T · Growth +${indiaRow?.gdp_growth_pct ?? 8.15}%`,
+      globalLeaderStat: `#1 ${leader?.country_code}: $${leader?.gdp_trillion_usd}T · Fastest: ${fastestGrowth?.country_code} (+${fastestGrowth?.gdp_growth_pct}%)`,
+      benchmarkNote: `India leads Top-10 peers in real GDP growth (+${indiaRow?.gdp_growth_pct ?? 8.15}% YoY) while per-capita income ($${Number(indiaRow?.gdp_per_capita_usd ?? 2484).toLocaleString()}) signals multi-decade consumption runway.`,
     },
-    aiInsight: `World Bank macro indicator NY.GDP.MKTP.CD synced (${rows.length} records). ${leader?.country} leads ${latestYear} output at $${leader?.gdp_trillion_usd}T.`,
+    kpi: {
+      label: `India Macro (#${indiaRow?.rank ?? 5} Global)`,
+      value: `$${indiaRow?.gdp_trillion_usd ?? 3.55}T`,
+      change: Number(indiaRow?.gdp_growth_pct ?? 8.15),
+      subtitle: `Fastest Top-10 Growth · #1 ${leader?.country_code}: $${leader?.gdp_trillion_usd}T`,
+    },
+    aiInsight: `Benchmarked India (#${indiaRow?.rank ?? 5}, $${indiaRow?.gdp_trillion_usd}T) against Top 10 global economies. India leads growth at +${indiaRow?.gdp_growth_pct}% YoY vs #1 ${leader?.country_code} ($${leader?.gdp_trillion_usd}T, +${leader?.gdp_growth_pct}%).`,
     dataset: {
       id: "ds_live_macro",
       name: "macro_gdp_annual",
       fileName: "macro_gdp_annual.parquet",
-      fileSize: rows.length * 170,
+      fileSize: rows.length * 220,
       uploadedAt: nowIso,
       rowCount: rows.length,
       duplicatesCount: 0,
