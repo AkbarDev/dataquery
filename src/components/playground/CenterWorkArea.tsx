@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { SEEDED_FUNCTIONS } from "@/lib/sampleData";
 import { FunctionItem, Language, PipelineStep } from "@/lib/types";
+import { PLAYGROUND_TABS, getPlaygroundTab } from "@/lib/playgroundTabs";
 import { api, getAutomateWorkflowDefinition, getAutomatePlaygroundCommand } from "@/lib/api";
 import { toast } from "@/components/ui/Toast";
 import { checkPlanPermission } from "@/lib/plans";
@@ -305,6 +306,9 @@ export function CenterWorkArea() {
   // Switch tabs with auto-clearing and syncing output canvas + Automate workflow
   const handleTabChange = (newLang: Language) => {
     setActiveLanguage(newLang);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/app/playground?tab=${newLang}`);
+    }
     setAutomateSteps(getAutomateWorkflowDefinition(selectedAutomatePreset, currentDataset, newLang));
     setLastResult({
       status: "idle",
@@ -316,6 +320,9 @@ export function CenterWorkArea() {
       aiInsight: `Switched to ${newLang.toUpperCase()} playground. Output results reset for table '${currentDataset.name}'.`,
     });
   };
+
+  const currentTabMeta = getPlaygroundTab(activeLanguage);
+  const nextLinkedTab = currentTabMeta.nextStage ? getPlaygroundTab(currentTabMeta.nextStage) : null;
 
   // 3. Sync tab from URL query param if present
   useEffect(() => {
@@ -404,54 +411,40 @@ export function CenterWorkArea() {
       {/* 1. Top Header Bar: Engine Tabs + Mode Toggle + Layout Switcher */}
       <div className="px-3 py-1.5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar max-w-full">
-          {/* Tab Bar: Python | SQL | Power BI | Statistics | PySpark | Hadoop | ML */}
+          {/* Tab Bar: Individual Playgrounds from PLAYGROUND_TABS */}
           <Tabs
             variant="editor"
             className="border-b-0 bg-transparent px-0 pt-0 shrink-0"
-            tabs={[
-              {
-                id: "python",
-                label: "Python (Pandas)",
-                icon: <span className="w-2 h-2 rounded-full bg-blue-500" />,
-              },
-              {
-                id: "sql",
-                label: "DuckDB SQL",
-                icon: <span className="w-2 h-2 rounded-full bg-[#0284C7]" />,
-              },
-              {
-                id: "dax",
-                label: "Power BI (DAX)",
-                icon: <span className="w-2 h-2 rounded-full bg-purple-500" />,
-              },
-              {
-                id: "statistics",
-                label: "Statistics",
-                icon: <span className="w-2 h-2 rounded-full bg-emerald-500" />,
-              },
-              {
-                id: "pyspark",
-                label: "PySpark",
-                icon: <span className="w-2 h-2 rounded-full bg-amber-500" />,
-              },
-              {
-                id: "hadoop",
-                label: "Hadoop",
-                icon: <span className="w-2 h-2 rounded-full bg-cyan-500" />,
-              },
-              {
-                id: "ml",
-                label: "Machine Learning",
-                icon: <span className="w-2 h-2 rounded-full bg-fuchsia-500" />,
-              },
-            ]}
+            tabs={PLAYGROUND_TABS.map((t) => ({
+              id: t.id,
+              label: t.label,
+              icon: <span className={`w-2 h-2 rounded-full ${t.dotColor}`} />,
+            }))}
             activeTab={activeLanguage}
             onChange={(tab) => handleTabChange(tab as Language)}
           />
         </div>
 
-        {/* Right Header: Manual/Automate + Layout Switcher + Function Picker + Ask AI */}
+        {/* Right Header: Next-Stage Linkage + Layout Switcher + Function Picker + Ask AI */}
         <div className="flex items-center space-x-2">
+          {nextLinkedTab && (
+            <button
+              type="button"
+              onClick={() => {
+                handleTabChange(nextLinkedTab.id);
+                toast.info(
+                  "Workflow Linked",
+                  `Passed '${currentDataset.name}' context from ${currentTabMeta.shortLabel} → ${nextLinkedTab.label}.`
+                );
+              }}
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-[11px] font-semibold transition-colors cursor-pointer"
+              title={`Pass active dataset & workflow to ${nextLinkedTab.label} (${nextLinkedTab.stageRole})`}
+            >
+              <span>Link</span>
+              <ArrowRight className="w-3 h-3" />
+              <span>{nextLinkedTab.shortLabel}</span>
+            </button>
+          )}
           {/* Layout Mode Selector (Database Benchmark Split vs Side-by-Side vs Maximize) */}
           <div className="flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200 text-xs">
             <button

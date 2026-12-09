@@ -2,23 +2,22 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useAppStore } from "@/lib/store/useAppStore";
-import { PLAN_CONFIGS } from "@/lib/plans";
+import { PLAYGROUND_TABS } from "@/lib/playgroundTabs";
+import { Language } from "@/lib/types";
 import {
   Terminal,
-  Play,
   LayoutDashboard,
   FileText,
   Boxes,
   Settings,
   Sparkles,
   CheckCircle2,
-  Lock,
-  ArrowUpRight,
   Database,
+  Layers,
+  ArrowRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { UpgradeModal } from "@/components/playground/UpgradeModal";
@@ -33,22 +32,48 @@ export function AppNav() {
 
 function AppNavContent() {
   const pathname = usePathname();
-  const { user, usage, currentDataset, saveStatus, isUpgradeModalOpen, setUpgradeModalOpen } =
-    useAppStore();
+  const searchParams = useSearchParams();
+  const {
+    user,
+    usage,
+    currentDataset,
+    saveStatus,
+    activeLanguage,
+    setActiveLanguage,
+    setLastResult,
+    isUpgradeModalOpen,
+    setUpgradeModalOpen,
+  } = useAppStore();
 
-  const isPro = user.plan === "pro";
-  const planConfig = PLAN_CONFIGS[user.plan];
+  const isPlaygroundRoute = pathname.startsWith("/app/playground");
+  const urlTab = searchParams.get("tab") as Language | null;
+  const activeTabId: Language =
+    urlTab && PLAYGROUND_TABS.some((t) => t.id === urlTab) ? urlTab : activeLanguage;
+  const activeTabMeta = PLAYGROUND_TABS.find((t) => t.id === activeTabId) ?? PLAYGROUND_TABS[0];
 
   const navLinks = [
-    { href: "/app/playground", label: "Playground", icon: <Play className="w-3.5 h-3.5 text-sky-400" /> },
     { href: "/app/dashboards", label: "Dashboards", icon: <LayoutDashboard className="w-3.5 h-3.5 text-indigo-400" /> },
     { href: "/app/reports", label: "AI Reports", icon: <FileText className="w-3.5 h-3.5 text-purple-400" /> },
     { href: "/app/connectors", label: "Connectors", icon: <Boxes className="w-3.5 h-3.5 text-emerald-400" /> },
   ];
 
+  const handleSelectPlaygroundTab = (tabId: Language) => {
+    setActiveLanguage(tabId);
+    setLastResult({
+      status: "idle",
+      language: tabId,
+      columns: currentDataset.columns.map((c) => c.name),
+      rows: currentDataset.data.slice(0, 50),
+      stdout: `Switched to ${tabId.toUpperCase()} playground. Ready on '${currentDataset.name}'.`,
+      executionTimeMs: 0,
+      aiInsight: `Switched to ${tabId.toUpperCase()} playground. Output results reset for table '${currentDataset.name}'.`,
+    });
+  };
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white px-4 py-2 flex items-center justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="px-4 py-2 flex items-center justify-between">
         {/* Left: Brand + Active Project breadcrumb */}
         <div className="flex items-center space-x-3.5">
           <Link href="/app" className="flex items-center gap-2 group">
@@ -132,6 +157,47 @@ function AppNavContent() {
               className="w-full h-full object-cover"
             />
           </div>
+        </div>
+        </div>
+
+        {/* Individual Playground Header Fields Bar */}
+        <div className="px-4 py-1.5 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 pr-2 border-r border-slate-200">
+              <Layers className="w-3 h-3 text-[#0284C7]" />
+              <span>Playgrounds</span>
+            </span>
+            {PLAYGROUND_TABS.map((tab, idx) => {
+              const isActive = isPlaygroundRoute && activeTabId === tab.id;
+              return (
+                <React.Fragment key={tab.id}>
+                  <Link
+                    href={tab.href}
+                    onClick={() => handleSelectPlaygroundTab(tab.id)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all shrink-0 ${
+                      isActive
+                        ? "bg-white text-[#0284C7] font-semibold shadow-2xs border border-sky-200"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-transparent"
+                    }`}
+                    title={`${tab.label} — ${tab.stageRole}`}
+                  >
+                    <span className={`w-2 h-2 rounded-full ${tab.dotColor}`} />
+                    <span>{tab.label}</span>
+                  </Link>
+                  {idx < PLAYGROUND_TABS.length - 1 && (
+                    <ArrowRight className="w-2.5 h-2.5 text-slate-300 shrink-0 hidden xl:inline" />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+          {isPlaygroundRoute && (
+            <div className="hidden xl:flex items-center gap-1.5 text-[10px] font-mono text-slate-500 shrink-0">
+              <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                Stage: {activeTabMeta.stageRole}
+              </span>
+            </div>
+          )}
         </div>
       </header>
 

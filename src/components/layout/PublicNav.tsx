@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, Terminal, Play, ArrowRight, Menu, X, Shield, Layers, BookOpen } from "lucide-react";
+import { Sparkles, Terminal, ArrowRight, Menu, X, Layers } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { PLAYGROUND_TABS } from "@/lib/playgroundTabs";
 
 export function PublicNav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,13 +29,6 @@ export function PublicNav() {
 
         {/* Center Desktop Navigation */}
         <nav className="hidden lg:flex items-center space-x-5 text-xs font-medium text-slate-600">
-          <Link
-            href="/app/playground"
-            className="hover:text-[#0284C7] transition-colors flex items-center gap-1.5 text-slate-900 font-semibold"
-          >
-            <Play className="w-3.5 h-3.5 text-[#0284C7]" />
-            <span>Data Studio</span>
-          </Link>
           <Link
             href="/ecosystem"
             className="hover:text-[#0284C7] transition-colors"
@@ -97,16 +91,53 @@ export function PublicNav() {
         </button>
       </div>
 
+      {/* Individual Playground Header Fields Bar */}
+      <div className="hidden lg:block border-t border-slate-100 bg-slate-50/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 pr-1.5 border-r border-slate-200">
+              <Layers className="w-3 h-3 text-[#0284C7]" />
+              <span>Playgrounds</span>
+            </span>
+            {PLAYGROUND_TABS.map((tab) => (
+              <Link
+                key={tab.id}
+                href={tab.href}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-700 hover:text-[#0284C7] hover:bg-white border border-transparent hover:border-slate-200 transition-all shrink-0"
+                title={`${tab.label} — ${tab.stageRole}`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${tab.dotColor}`} />
+                <span>{tab.label}</span>
+              </Link>
+            ))}
+          </div>
+          <span className="text-[10px] font-mono text-slate-400 shrink-0 hidden xl:inline">
+            Integrated Workflow Stack
+          </span>
+        </div>
+      </div>
+
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-b border-slate-200 bg-white p-4 space-y-2.5">
-          <Link
-            href="/app/playground"
-            className="block text-sm py-1.5 text-[#0284C7] font-semibold"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Data Studio (Playground)
-          </Link>
+          <div className="pb-2 border-b border-slate-100">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Playgrounds
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {PLAYGROUND_TABS.map((tab) => (
+                <Link
+                  key={tab.id}
+                  href={tab.href}
+                  className="flex items-center gap-1.5 text-xs py-1.5 px-2 rounded bg-slate-50 text-slate-700 hover:text-[#0284C7] font-medium border border-slate-200"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${tab.dotColor}`} />
+                  <span className="truncate">{tab.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
           <Link
             href="/ecosystem"
             className="block text-sm py-1.5 text-slate-600 hover:text-slate-900"
