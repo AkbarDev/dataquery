@@ -17,6 +17,7 @@ import {
   Database,
   Layers,
   ArrowRight,
+  User,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -98,26 +99,8 @@ function AppNavContent() {
           </div>
         </div>
 
-        {/* Center: App Navigation Tabs */}
-        <nav className="hidden lg:flex items-center space-x-1 bg-slate-100 p-1 rounded-md border border-slate-200">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== "/app" && pathname.startsWith(link.href));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-colors ${
-                  isActive
-                    ? "bg-white text-[#0284C7] shadow-2xs font-semibold border border-slate-200/80"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                }`}
-              >
-                {link.icon}
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Center spacer */}
+        <div className="hidden lg:flex flex-1" />
 
         {/* Right: Usage Meter + Open Source Badge + Settings */}
         <div className="flex items-center space-x-2.5">
@@ -149,18 +132,17 @@ function AppNavContent() {
             </button>
           </Link>
 
-          {/* User Avatar */}
-          <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center overflow-hidden">
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-full h-full object-cover"
-            />
+          {/* User Account Icon (clean icon, no avatar image) */}
+          <div
+            className="w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-600"
+            title={user.name}
+          >
+            <User className="w-4 h-4" />
           </div>
         </div>
         </div>
 
-        {/* Individual Playground Header Fields Bar */}
+        {/* Individual Playground Header Fields Bar + Dashboards / AI Reports / Connectors */}
         <div className="px-4 py-1.5 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 pr-2 border-r border-slate-200">
@@ -190,6 +172,28 @@ function AppNavContent() {
                 </React.Fragment>
               );
             })}
+
+            {/* Dashboards, AI Reports, Connectors next to Power BI (DAX) */}
+            <div className="flex items-center gap-1 pl-2 ml-1 border-l border-slate-200 shrink-0">
+              {navLinks.map((link) => {
+                const isActive =
+                  pathname === link.href || (link.href !== "/app" && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all shrink-0 ${
+                      isActive
+                        ? "bg-white text-[#0284C7] font-semibold shadow-2xs border border-sky-200"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/80 border border-transparent"
+                    }`}
+                  >
+                    {link.icon}
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
           {isPlaygroundRoute && (
             <div className="hidden xl:flex items-center gap-1.5 text-[10px] font-mono text-slate-500 shrink-0">

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, Terminal, ArrowRight, Menu, X, Layers } from "lucide-react";
+import { Sparkles, Terminal, ArrowRight, Menu, X, Layers, LayoutDashboard, FileText, Boxes } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PLAYGROUND_TABS } from "@/lib/playgroundTabs";
 
@@ -110,6 +110,31 @@ export function PublicNav() {
                 <span>{tab.label}</span>
               </Link>
             ))}
+
+            {/* Dashboards, AI Reports & Connectors next to Power BI (DAX) */}
+            <div className="flex items-center gap-1 pl-2 ml-1 border-l border-slate-200 shrink-0">
+              <Link
+                href="/app/dashboards"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-700 hover:text-[#0284C7] hover:bg-white border border-transparent hover:border-slate-200 transition-all shrink-0"
+              >
+                <LayoutDashboard className="w-3 h-3 text-indigo-500" />
+                <span>Dashboards</span>
+              </Link>
+              <Link
+                href="/app/reports"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-700 hover:text-[#0284C7] hover:bg-white border border-transparent hover:border-slate-200 transition-all shrink-0"
+              >
+                <FileText className="w-3 h-3 text-purple-500" />
+                <span>AI Reports</span>
+              </Link>
+              <Link
+                href="/app/connectors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-700 hover:text-[#0284C7] hover:bg-white border border-transparent hover:border-slate-200 transition-all shrink-0"
+              >
+                <Boxes className="w-3 h-3 text-emerald-500" />
+                <span>Connectors</span>
+              </Link>
+            </div>
           </div>
           <span className="text-[10px] font-mono text-slate-400 shrink-0 hidden xl:inline">
             Integrated Workflow Stack
