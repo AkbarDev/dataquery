@@ -10,7 +10,7 @@ import { AIAssistantDrawer } from "@/components/playground/AIAssistantDrawer";
 import { useAppStore } from "@/lib/store/useAppStore";
 
 export default function PlaygroundPage() {
-  const { playgroundLayout } = useAppStore();
+  const { playgroundLayout, isSchemaSidebarOpen } = useAppStore();
   const showRightPanel = playgroundLayout === "split-right";
 
   return (
@@ -20,10 +20,12 @@ export default function PlaygroundPage() {
 
       {/* 2. Split Workspace Layout (Top Query Workspace & Bottom Output Results) */}
       <div className="flex-1 flex overflow-hidden min-h-0">
-        {/* Left Data Panel (Dropzone, Loaded Tables, Columns, Profiler) */}
-        <div className="w-72 lg:w-80 shrink-0 h-full hidden md:block">
-          <LeftDataPanel />
-        </div>
+        {/* Collapsible Left Schema Explorer */}
+        {isSchemaSidebarOpen && (
+          <div className="w-64 lg:w-72 shrink-0 h-full hidden md:block">
+            <LeftDataPanel />
+          </div>
+        )}
 
         {/* Center Work Area (Top Half: Queries | Bottom Half: Output Results Canvas) */}
         <div className="flex-1 h-full min-w-0">

@@ -1,128 +1,33 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
-import { Dataset, ColumnProfile } from "@/lib/types";
-import { checkPlanPermission } from "@/lib/plans";
 import { toast } from "@/components/ui/Toast";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import * as XLSX from "xlsx";
-import Papa from "papaparse";
 import {
   UploadCloud,
-  FileSpreadsheet,
   Table as TableIcon,
-  CheckCircle2,
-  AlertCircle,
   Database,
   Hash,
   Type,
   Calendar,
   ToggleLeft,
   ChevronRight,
-  Sparkles,
   Trash2,
+  Eye,
+  Columns3,
 } from "lucide-react";
 
 export function LeftDataPanel() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const {
     currentDataset,
     loadedDatasets,
     setCurrentDataset,
-    addDataset,
     removeDataset,
-    usage,
-    setUpgradeModalOpen,
+    setDataHubOpen,
+    setDataHubTab,
   } = useAppStore();
-
-  const handleFileUpload = async (file: File) => {
-    // Check plan upload limits
-    const check = checkPlanPermission("upload", usage, {
-      fileSizeBytes: file.size,
-    });
-    if (!check.allowed) {
-      toast.warning("Upload Limit Reached", check.reason);
-      setUpgradeModalOpen(true);
-      return;
-    }
-
-    try {
-      const isExcel =
-        file.name.endsWith(".xlsx") ||
-        file.name.endsWith(".xls") ||
-        file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-      let headers: string[] = [];
-      let rows: Record<string, unknown>[] = [];
-
-      if (isExcel) {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
-        if (rows.length > 0) {
-          headers = Object.keys(rows[0]);
-        }
-      } else {
-        const text = await file.text();
-        const parsed = Papa.parse<Record<string, unknown>>(text, {
-          header: true,
-          dynamicTyping: true,
-          skipEmptyLines: true,
-        });
-        rows = parsed.data || [];
-        headers = parsed.meta.fields || (rows[0] ? Object.keys(rows[0]) : []);
-      }
-
-      if (headers.length === 0 || rows.length === 0) {
-        toast.error("Empty File", "Could not detect tabular rows or column headers in this file.");
-        return;
-      }
-
-      // Infer column profiles
-      const columns: ColumnProfile[] = headers.map((h) => {
-        const validRow = rows.find((r) => r[h] !== null && r[h] !== undefined && r[h] !== "");
-        const sampleVal = validRow ? validRow[h] : undefined;
-        const isNum = typeof sampleVal === "number";
-        const isDate =
-          typeof sampleVal === "string" &&
-          !isNaN(Date.parse(sampleVal)) &&
-          /^\d{4}-\d{2}-\d{2}/.test(sampleVal);
-        return {
-          name: h,
-          type: isNum ? "number" : isDate ? "date" : "string",
-          nullCount: rows.filter((r) => r[h] === null || r[h] === undefined || r[h] === "").length,
-          distinctCount: new Set(rows.map((r) => r[h])).size,
-        };
-      });
-
-      const newDataset: Dataset = {
-        id: "ds_" + Math.random().toString(36).substring(2, 8),
-        name: file.name.replace(/\.[^/.]+$/, ""),
-        fileName: file.name,
-        fileSize: file.size,
-        uploadedAt: new Date().toISOString(),
-        rowCount: rows.length,
-        duplicatesCount: 0,
-        qualityScore: 99,
-        columns,
-        data: rows.slice(0, 100),
-      };
-
-      addDataset(newDataset);
-      toast.success(
-        "File Processed & Synced",
-        `Loaded '${newDataset.name}' with ${newDataset.rowCount} rows & ${newDataset.columns.length} columns. All playgrounds updated!`
-      );
-    } catch (err) {
-      console.error(err);
-      toast.error("File Parse Error", "Failed to parse spreadsheet file.");
-    }
-  };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -139,44 +44,54 @@ export function LeftDataPanel() {
 
   return (
     <div className="h-full flex flex-col bg-white border-r border-slate-200 text-xs text-slate-700 overflow-y-auto">
-      {/* 1. File Upload Dropzone */}
-      <div className="p-3 border-b border-slate-200">
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            if (e.dataTransfer.files?.[0]) {
-              handleFileUpload(e.dataTransfer.files[0]);
-            }
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          className={`border border-dashed rounded-lg p-3.5 text-center transition-all cursor-pointer ${
-            isDragging
-              ? "border-[#0284C7] bg-sky-50"
-              : "border-slate-300 bg-slate-50/70 hover:border-[#0284C7] hover:bg-sky-50/40"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv, .xlsx, .xls, .json"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+      {/* 1. Compact Data Hub Trigger (Replaces Duplicate Upload Dropzone) */}
+      <div className="p-3 border-b border-slate-200 bg-slate-50/60 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-500">
+            Schema Explorer
+          </span>
+          <Badge variant="success" size="sm">
+            {currentDataset.qualityScore}% Health
+          </Badge>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setDataHubTab("import");
+              setDataHubOpen(true);
             }}
-          />
-          <UploadCloud className="w-5 h-5 mx-auto text-[#0284C7] mb-1.5" />
-          <p className="font-semibold text-slate-800 text-xs">
-            Drop CSV / Excel file
-          </p>
-          <p className="text-[10px] text-slate-500 mt-0.5">
-            or click to browse from device (Free max 25 MB)
-          </p>
+            className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#0284C7] transition-colors cursor-pointer"
+            title="Import CSV / Excel / JSON"
+          >
+            <UploadCloud className="w-3.5 h-3.5 text-[#0284C7]" />
+            <span className="text-[10px] font-semibold">Import</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDataHubTab("schema");
+              setDataHubOpen(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#0284C7] transition-colors cursor-pointer"
+            title="Open Unified Table Schema View"
+          >
+            <Columns3 className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="text-[10px] font-semibold">Schema</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDataHubTab("data");
+              setDataHubOpen(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#0284C7] transition-colors cursor-pointer"
+            title="Open Unified Data View"
+          >
+            <Eye className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-[10px] font-semibold">Data View</span>
+          </button>
         </div>
       </div>
 
@@ -186,7 +101,7 @@ export function LeftDataPanel() {
           <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
             Loaded Tables ({loadedDatasets.length})
           </span>
-          <span className="text-[10px] text-[#0284C7] font-mono font-semibold">In-Memory</span>
+          <span className="text-[10px] text-[#0284C7] font-mono font-semibold">Synced</span>
         </div>
         <div className="space-y-1">
           {loadedDatasets.map((ds) => {
@@ -199,7 +114,7 @@ export function LeftDataPanel() {
                     setCurrentDataset(ds);
                     toast.success(
                       "Table Switched & Synced",
-                      `Active table set to '${ds.name}'. Refreshed all 7 playground tabs and results.`
+                      `Active table set to '${ds.name}'. All playgrounds updated.`
                     );
                   }
                 }}
@@ -210,24 +125,21 @@ export function LeftDataPanel() {
                 }`}
               >
                 <div className="flex items-center gap-2 truncate min-w-0 flex-1">
-                  <TableIcon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-[#0284C7]" : "text-slate-400"}`} />
+                  <TableIcon
+                    className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-[#0284C7]" : "text-slate-400"}`}
+                  />
                   <span className="truncate text-xs">{ds.name}</span>
                 </div>
-                
+
                 <div className="flex items-center gap-1.5 shrink-0 ml-1">
                   <span className="text-[10px] font-mono text-slate-500">
-                    {ds.rowCount} rows
+                    {ds.rowCount}r
                   </span>
-
-                  {/* Trash Icon Button */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       removeDataset(ds.id);
-                      toast.success(
-                        "Table Removed",
-                        `Removed '${ds.name}' from loaded tables.`
-                      );
+                      toast.success("Table Removed", `Removed '${ds.name}' from loaded tables.`);
                     }}
                     className="p-1 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600 opacity-70 group-hover:opacity-100 transition-all cursor-pointer"
                     title={`Delete '${ds.name}'`}
@@ -242,65 +154,38 @@ export function LeftDataPanel() {
         </div>
       </div>
 
-      {/* 3. Data Profile Card */}
-      <div className="p-3 border-b border-slate-200 bg-slate-50/70">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
-            Data Quality Profile
-          </span>
-          <Badge variant="success" size="sm">
-            {currentDataset.qualityScore}% Health
-          </Badge>
-        </div>
-        <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-          <div className="p-2 rounded bg-white border border-slate-200">
-            <span className="text-slate-500 block text-[10px]">TOTAL ROWS</span>
-            <span className="text-slate-900 font-semibold">{currentDataset.rowCount.toLocaleString()}</span>
-          </div>
-          <div className="p-2 rounded bg-white border border-slate-200">
-            <span className="text-slate-500 block text-[10px]">COLUMNS</span>
-            <span className="text-slate-900 font-semibold">{currentDataset.columns.length}</span>
-          </div>
-          <div className="p-2 rounded bg-white border border-slate-200">
-            <span className="text-slate-500 block text-[10px]">NULL VALUES</span>
-            <span className="text-emerald-700 font-semibold">0 (0.0%)</span>
-          </div>
-          <div className="p-2 rounded bg-white border border-slate-200">
-            <span className="text-slate-500 block text-[10px]">DUPLICATES</span>
-            <span className="text-emerald-700 font-semibold">{currentDataset.duplicatesCount}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Column Schema List with Types */}
+      {/* 3. Compact Column Schema List (Click to Copy Column Name) */}
       <div className="flex-1 p-3 overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500">
-            Schema Columns ({currentDataset.columns.length})
+            Columns ({currentDataset.columns.length})
           </span>
-          <span className="text-[10px] text-slate-400">DuckDB Types</span>
+          <span className="text-[10px] text-slate-400">Click to copy</span>
         </div>
         <div className="space-y-1">
           {currentDataset.columns.map((col) => (
-            <div
+            <button
+              type="button"
               key={col.name}
-              className="p-1.5 rounded hover:bg-slate-50 flex items-center justify-between group transition-colors"
+              onClick={() => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  navigator.clipboard.writeText(col.name);
+                  toast.info("Copied Column", `Copied '${col.name}' to clipboard.`);
+                }
+              }}
+              className="w-full p-1.5 rounded hover:bg-slate-50 flex items-center justify-between group transition-colors cursor-pointer text-left"
             >
               <div className="flex items-center gap-2 truncate">
                 {getTypeIcon(col.type)}
-                <span className="font-mono text-xs text-slate-800 truncate">
-                  {col.name}
-                </span>
+                <span className="font-mono text-xs text-slate-800 truncate">{col.name}</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 uppercase">
-                {col.type}
-              </span>
-            </div>
+              <span className="text-[10px] font-mono text-slate-500 uppercase">{col.type}</span>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* 5. Bottom Connector Direct Picker Link */}
+      {/* 4. Bottom Connector Direct Picker Link */}
       <div className="p-3 border-t border-slate-200 bg-slate-50">
         <Button
           variant="secondary"

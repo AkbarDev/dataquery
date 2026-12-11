@@ -18,6 +18,12 @@ export interface AppState {
   usage: UsageState;
   isUpgradeModalOpen: boolean;
   setUpgradeModalOpen: (open: boolean) => void;
+  isDataHubOpen: boolean;
+  setDataHubOpen: (open: boolean) => void;
+  dataHubTab: "import" | "schema" | "data";
+  setDataHubTab: (tab: "import" | "schema" | "data") => void;
+  isSchemaSidebarOpen: boolean;
+  setSchemaSidebarOpen: (open: boolean) => void;
   upgradeToPro: () => void;
   resetToFree: () => void;
 
@@ -591,6 +597,12 @@ export const useAppStore = create<AppState>()(
 
       isAIDrawerOpen: false,
       setAIDrawerOpen: (open) => set({ isAIDrawerOpen: open }),
+      isDataHubOpen: false,
+      setDataHubOpen: (open) => set({ isDataHubOpen: open }),
+      dataHubTab: "import",
+      setDataHubTab: (tab) => set({ dataHubTab: tab }),
+      isSchemaSidebarOpen: true,
+      setSchemaSidebarOpen: (open) => set({ isSchemaSidebarOpen: open }),
       aiMessages: [
         {
           role: "assistant",

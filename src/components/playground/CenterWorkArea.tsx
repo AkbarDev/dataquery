@@ -41,6 +41,8 @@ import {
   GripHorizontal,
   Clock,
   Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 export function CenterWorkArea() {
@@ -84,6 +86,8 @@ export function CenterWorkArea() {
     setResultsSplitRatio,
     isResultsCollapsed,
     setIsResultsCollapsed,
+    isSchemaSidebarOpen,
+    setSchemaSidebarOpen,
   } = useAppStore();
 
   const [isFunctionPickerOpen, setIsFunctionPickerOpen] = useState(false);
@@ -410,6 +414,18 @@ export function CenterWorkArea() {
       {/* 1. Top Workspace Bar: Active Playground Badge + Next-Stage Linkage + Layout Switcher */}
       <div className="px-3 py-1.5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSchemaSidebarOpen(!isSchemaSidebarOpen)}
+            className="hidden md:inline-flex p-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            title={isSchemaSidebarOpen ? "Collapse Schema Explorer" : "Expand Schema Explorer"}
+          >
+            {isSchemaSidebarOpen ? (
+              <PanelLeftClose className="w-3.5 h-3.5" />
+            ) : (
+              <PanelLeftOpen className="w-3.5 h-3.5" />
+            )}
+          </button>
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200">
             <span className={`w-2 h-2 rounded-full ${currentTabMeta.dotColor}`} />
             <span className="text-xs font-bold text-slate-900">{currentTabMeta.label}</span>

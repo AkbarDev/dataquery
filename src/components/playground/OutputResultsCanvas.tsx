@@ -236,6 +236,11 @@ export function OutputResultsCanvas({
                 label: "AI Insights",
                 icon: <Sparkles className="w-3.5 h-3.5 text-amber-600" />,
               },
+              {
+                id: "schema",
+                label: `Table Schema (${currentDataset.columns.length})`,
+                icon: <Layers className="w-3.5 h-3.5 text-slate-600" />,
+              },
             ]}
             activeTab={activeOutputTab}
             onChange={(t) => setActiveOutputTab(t)}
@@ -831,6 +836,47 @@ export function OutputResultsCanvas({
                 </span>
               </div>
             </div>
+          </div>
+        )}
+        {/* TAB 6: UNIFIED TABLE SCHEMA VIEW */}
+        {activeOutputTab === "schema" && (
+          <div className="h-full w-full bg-white border border-slate-200 rounded-lg p-3 overflow-y-auto space-y-3 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <div className="text-xs font-bold text-slate-800">
+                Active Table Schema: <span className="font-mono text-[#0284C7]">{currentDataset.name}</span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500">
+                <span>{currentDataset.rowCount.toLocaleString()} rows</span>
+                <span>·</span>
+                <span>{currentDataset.columns.length} columns</span>
+                <span>·</span>
+                <span className="text-emerald-700 font-semibold">{currentDataset.qualityScore}% Quality</span>
+              </div>
+            </div>
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                <tr>
+                  <th className="py-2 px-3">Column</th>
+                  <th className="py-2 px-3">Type</th>
+                  <th className="py-2 px-3">Nulls</th>
+                  <th className="py-2 px-3">Distinct</th>
+                  <th className="py-2 px-3">Sample</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {currentDataset.columns.map((col) => (
+                  <tr key={col.name} className="hover:bg-slate-50">
+                    <td className="py-1.5 px-3 font-mono font-semibold text-slate-800">{col.name}</td>
+                    <td className="py-1.5 px-3 font-mono text-[11px] uppercase text-[#0284C7]">{col.type}</td>
+                    <td className="py-1.5 px-3 font-mono text-slate-600">{col.nullCount ?? 0}</td>
+                    <td className="py-1.5 px-3 font-mono text-slate-600">{col.distinctCount ?? "-"}</td>
+                    <td className="py-1.5 px-3 font-mono text-[11px] text-slate-500 truncate max-w-[180px]">
+                      {String(currentDataset.data[0]?.[col.name] ?? "-")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

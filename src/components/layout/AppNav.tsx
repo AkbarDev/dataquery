@@ -18,10 +18,12 @@ import {
   Layers,
   ArrowRight,
   User,
+  UploadCloud,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { UpgradeModal } from "@/components/playground/UpgradeModal";
+import { DataHubModal } from "@/components/playground/DataHubModal";
 
 export function AppNav() {
   return (
@@ -42,6 +44,8 @@ function AppNavContent() {
     activeLanguage,
     setActiveLanguage,
     setLastResult,
+    setDataHubOpen,
+    setDataHubTab,
     isUpgradeModalOpen,
     setUpgradeModalOpen,
   } = useAppStore();
@@ -89,9 +93,29 @@ function AppNavContent() {
           <span className="text-slate-300 hidden sm:inline">/</span>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-800 truncate max-w-[200px]">
+            <button
+              type="button"
+              onClick={() => {
+                setDataHubTab("schema");
+                setDataHubOpen(true);
+              }}
+              className="text-xs font-semibold text-slate-800 hover:text-[#0284C7] truncate max-w-[190px] cursor-pointer transition-colors"
+              title="Click to inspect Schema & Data View"
+            >
               {currentDataset.name}
-            </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDataHubTab("import");
+                setDataHubOpen(true);
+              }}
+              className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-[#0284C7] border border-sky-200 text-[11px] font-semibold cursor-pointer transition-colors"
+              title="Import CSV / Excel / JSON or switch loaded tables"
+            >
+              <UploadCloud className="w-3 h-3" />
+              <span>Import</span>
+            </button>
             <div className="flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono">
               <CheckCircle2 className="w-3 h-3" />
               <span>{saveStatus}</span>
@@ -210,6 +234,9 @@ function AppNavContent() {
         isOpen={isUpgradeModalOpen}
         onClose={() => setUpgradeModalOpen(false)}
       />
+
+      {/* Unified Data Hub Modal (Import, Schema & Data View) */}
+      <DataHubModal />
     </>
   );
 }
