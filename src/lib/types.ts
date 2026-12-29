@@ -126,6 +126,7 @@ export interface FunctionItem {
   name: string;
   language: Language;
   level: FunctionLevel;
+  library?: string;
   description: string;
   example: string;
   snippet: string;

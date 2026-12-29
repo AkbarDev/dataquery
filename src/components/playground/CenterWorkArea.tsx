@@ -93,6 +93,7 @@ export function CenterWorkArea() {
   const [isFunctionPickerOpen, setIsFunctionPickerOpen] = useState(false);
   const [functionSearch, setFunctionSearch] = useState("");
   const [functionLevelFilter, setFunctionLevelFilter] = useState<"all" | "basic" | "intermediate" | "advanced">("all");
+  const [functionLibraryFilter, setFunctionLibraryFilter] = useState<string>("all");
 
   // Power BI visual builder state (keyed to dataset so schema switches auto-sync without setState-in-effect)
   const defaultCatCol =
@@ -396,14 +397,34 @@ export function CenterWorkArea() {
     toast.success("Snippet Inserted", `Appended ${func.name} to your ${func.language.toUpperCase()} workspace.`);
   };
 
+  const PYTHON_LIBRARIES = [
+    "all",
+    "Pandas",
+    "NumPy",
+    "Matplotlib",
+    "Plotly",
+    "SciPy",
+    "Statsmodels",
+    "Scikit-learn",
+    "OpenPyXL",
+    "Polars",
+  ];
+
   const filteredFunctions = SEEDED_FUNCTIONS.filter((f) => {
     const matchesLang = f.language === activeLanguage;
+    const libName = f.library ?? (f.language === "python" ? "Pandas" : undefined);
+    const q = functionSearch.toLowerCase();
     const matchesSearch =
-      f.name.toLowerCase().includes(functionSearch.toLowerCase()) ||
-      f.description.toLowerCase().includes(functionSearch.toLowerCase());
+      f.name.toLowerCase().includes(q) ||
+      f.description.toLowerCase().includes(q) ||
+      (libName ? libName.toLowerCase().includes(q) : false);
     const matchesLevel =
       functionLevelFilter === "all" || f.level === functionLevelFilter;
-    return matchesLang && matchesSearch && matchesLevel;
+    const matchesLibrary =
+      activeLanguage !== "python" ||
+      functionLibraryFilter === "all" ||
+      libName === functionLibraryFilter;
+    return matchesLang && matchesSearch && matchesLevel && matchesLibrary;
   });
 
   const isSplitBottom = playgroundLayout === "split-bottom";
@@ -1054,6 +1075,26 @@ export function CenterWorkArea() {
             </div>
           </div>
 
+          {/* Python Ecosystem Library Filter Pills */}
+          {activeLanguage === "python" && (
+            <div className="flex flex-wrap items-center gap-1.5 pb-1">
+              {PYTHON_LIBRARIES.map((lib) => (
+                <button
+                  key={lib}
+                  type="button"
+                  onClick={() => setFunctionLibraryFilter(lib)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                    functionLibraryFilter === lib
+                      ? "bg-[#0284C7] text-white border-[#0284C7] font-semibold"
+                      : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {lib === "all" ? "All Libraries (9)" : lib}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* List of Filtered Functions */}
           <div className="max-h-[360px] overflow-y-auto space-y-2 pr-1">
             {filteredFunctions.length === 0 ? (
@@ -1067,10 +1108,15 @@ export function CenterWorkArea() {
                   className="p-3 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 flex items-start justify-between gap-4 transition-colors group"
                 >
                   <div className="space-y-1 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono font-semibold text-xs text-slate-900">
                         {fn.name}
                       </span>
+                      {(fn.library || fn.language === "python") && (
+                        <Badge variant="outline" size="sm">
+                          {fn.library ?? "Pandas"}
+                        </Badge>
+                      )}
                       <Badge
                         variant={
                           fn.level === "advanced"
